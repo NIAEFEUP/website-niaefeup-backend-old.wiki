@@ -201,8 +201,6 @@ mockMvc.perform(get("/events").accept(MediaType.APPLICATION_JSON))
                 )
 ```
 
-
-
 #### EmptyObjectSchema
 This class is used to document empty JSON objects. It is used in the following way:
 
@@ -238,7 +236,6 @@ mockMvc.perform(delete("/events/{id}", testEvent.id))
 ```
 
 #### ErrorSchema
-
 This class is used to document error responses. It is used in the following way:
 
 ```kotlin
@@ -266,3 +263,42 @@ mockMvc.perform(delete("/events/{id}", 1234))
                 )
 ```
 
+### Helper methods
+Some of these methods functionality was already present in the vanilla Spring REST Docs library, but, by using restdocs-api-spec, it is no longer possible to use them. This is why they were replicated here.
+
+Other methods were added to make it easier to document the API.
+
+#### `MutableList<FieldDescriptor>.addFieldsToPayloadBeneathPath`
+To allow the reuse of already documented schemas an extension method was added to mutable lists of FieldDescriptors, making it possible to add the fields of a payload schema to the list of fields, beneath a given path.
+
+It takes the following parameters:
+- `path`: The path beneath which the fields of the payload schema will be added.
+- `documentedJsonFields`: Array of `FieldDescriptor` objects for the fields.
+- `optional`: Boolean indicating if the fields are optional.
+- `ignored`: Boolean indicating if the fields should be ignored.
+
+The method is aware if the documented fields path starts with a `[]`, not adding `.` in that case.
+
+It is used in the following way:
+
+```kotlin
+// Other imports ...
+import pt.up.fe.ni.website.backend.utils.documentation.DocumentationHelper.Companion.addFieldsToPayloadBeneathPath
+// Other imports ...
+
+// ...
+
+ private val responseOnlyEventFields = mutableListOf<FieldDescriptor>(
+        fieldWithPath("id").type(JsonFieldType.NUMBER).description("Event ID"),
+        fieldWithPath("teamMembers").type(JsonFieldType.ARRAY).description("Array of members associated with the event"),
+        fieldWithPath("associatedRoles[]").description("Array of Roles/Activity associations"),
+        fieldWithPath("associatedRoles[].*.role").type(JsonFieldType.OBJECT).description("Roles associated with the activity").optional(),
+        fieldWithPath("associatedRoles[].*.activity").type(JsonFieldType.OBJECT).description("An activity that aggregates members with different roles").optional(),
+        fieldWithPath("associatedRoles[].*.permissions").type(JsonFieldType.OBJECT).description("Permissions of someone with a given role for this activity").optional(),
+        fieldWithPath("associatedRoles[].*.id").type(JsonFieldType.NUMBER).description("Id of the role/activity association").optional(),
+    ).addFieldsToPayloadBeneathPath(
+        "teamMembers",
+        AccountControllerTest.accountPayloadSchema.Response().arrayDocumentedFields(AccountControllerTest.responseOnlyAccountFields),
+        optional = true,
+    )
+```
