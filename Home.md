@@ -9,4 +9,5 @@ If you're looking for a quickstart guide check the repository [ReadMe (Develop b
 ## Table of Contents
 
 - Documentation
-    - [API documentation](API-documentation)
+  - [API documentation](API-documentation)
+  - [Email documentation](email-documentation)
