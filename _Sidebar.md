@@ -3,7 +3,7 @@
 - [[Architecture]]
 
 **Coding Details**
-- [[API documentation]]
+- [[Sending Emails]]
 
 **Documentation**
 - [[API documentation]]
