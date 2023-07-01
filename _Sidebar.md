@@ -2,7 +2,7 @@
 - [[Home]]
 - [[Architecture]]
 
-**Coding Details**
+**Implementation Details**
 - [[Sending Emails]]
 
 **Documentation**
