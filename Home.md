@@ -6,7 +6,7 @@ This documentation is meant to be a guide for the development of the NIAEFEUP Ba
 
 ## Table of Contents
 
-- <a href="#Development Setup">Development Setup</a>
+- <a href="#development-setup">Development Setup</a>
 
 ## Development Setup
 
