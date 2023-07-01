@@ -4,13 +4,17 @@
 - [[Architecture]]
 - [[How to Contribute]]
 
-**Implementation Details**
+**Code Details**
 - [[Configuration]]
 - [[Models (entities, validation, repositories, relationships)]]
 - [[Controllers (routes, services and DTOs)]]
 - [[Authentication]]
 - [[Sending Emails]]
 - [[File Upload]]
+
+**Implementation Details**
+- [[Roles and Generations]]
+- [[Projects and Events]]
 
 **Testing**
 - [[Unit Testing]]
