@@ -4,7 +4,7 @@ Welcome to the NIAEFEUP BackEnd Documentation!
 
 This documentation is meant to be a guide for the development of the NIAEFEUP BackEnd, and is meant to be used by the developers of the project.
 
-## Table of Contents
+## Contents
 
 - <a href="#development-setup">Development Setup</a>
 
