@@ -6,7 +6,7 @@
 
 **Implementation Details**
 - [[Configuration]]
-- [[Models (entities, validation, repositories, relationships]]
+- [[Models (entities, validation, repositories, relationships)]]
 - [[Controllers (routes, services and DTOs)]]
 - [[Authentication]]
 - [[Sending Emails]]
