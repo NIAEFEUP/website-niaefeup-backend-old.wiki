@@ -6,9 +6,7 @@ This documentation is meant to be a guide for the development of the NIAEFEUP Ba
 
 ## Table of Contents
 
-- Documentation
-  - [API documentation](API-documentation)
-  - [Email documentation](email-documentation)
+- <a href="#Quickstart">Quickstart</a>
 
 ## Quickstart
 
