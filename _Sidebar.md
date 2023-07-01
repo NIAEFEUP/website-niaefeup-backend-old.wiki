@@ -3,6 +3,7 @@
 - [[What is the Website for?]]
 - [[Architecture]]
 - [[How to Contribute]]
+- [[FAQ]]
 
 **Code Details**
 - [[Configuration]]
