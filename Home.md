@@ -1,4 +1,4 @@
-# Website NIAEFEUP - BackEnd Documentation
+# Website NIAEFEUP - Backend Documentation
 
 Welcome to the NIAEFEUP BackEnd Documentation!
 
