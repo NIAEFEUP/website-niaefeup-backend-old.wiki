@@ -2,9 +2,9 @@
 
 Welcome to the NIAEFEUP Backend Documentation!
 
-This documentation is meant to be a guide for the development of the NIAEFEUP BackEnd, and is meant to be used by the developers of the project.
+This documentation is meant to be a guide for the development of the NIAEFEUP Backend, and is meant to be used by the developers of the project.
 
-The project is being developed using the [Spring Framework](https://spring.io/projects/spring-boot) and the [Kotlin](https://kotlinlang.org) programming language.
+The project is being developed using the [Spring Boot](https://spring.io/projects/spring-boot) framework and the [Kotlin](https://kotlinlang.org) programming language.
 
 ## Contents
 
