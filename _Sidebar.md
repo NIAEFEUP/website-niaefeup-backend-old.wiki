@@ -2,6 +2,7 @@
 - [[Home]]
 - [[What is the website for?]]
 - [[Architecture]]
+- [[Understanding Spring]]
 - [[How to Contribute]]
 - [[FAQ]]
 
