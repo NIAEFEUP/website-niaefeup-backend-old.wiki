@@ -1,6 +1,6 @@
 **Getting Started**
 - [[Home]]
-- [[What is the Website for?]]
+- [[What is the website for?]]
 - [[Architecture]]
 - [[How to Contribute]]
 - [[FAQ]]
