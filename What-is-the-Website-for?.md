@@ -14,20 +14,18 @@ In its current state, the project aims to incorporate several new elements that 
 
 ## Member Area
 
-The previous iteration of our website relied on a Content Management System (CMS) to manage the content and provide limited permissions and a user interface. However, we encountered certain limitations within this system that would impede our ability to meet certain functional requirements. For instance, functionalities like event registrations, generational tracking, and custom roles would prove challenging to implement. As a result, we made a conscious decision to allocate significant effort into developing our own internal member system. This internal system would encompass various features, including:
+The previous iteration of our website relied on a Content Management System (CMS) to manage the content and provide limited permissions and a user interface. However, we encountered certain limitations within this system that would impede our ability to meet certain functional requirements besides requiring an unwanted dependency. As a result, we made a conscious decision to allocate significant effort into developing our own internal member area. This area would encompass various features, including:
 
-Customized roles with permissions, similar to the functionality observed in platforms like Discord. Given the dynamic nature of our branch with multiple roles that change annually, this feature becomes essential for effective management.
+- Customized roles with permissions, similar to Discord. Given the dynamic nature of our branch with multiple roles that change annually, this feature becomes essential for effective management.
+- Storage of all role and member information within their respective generation once the school year concludes. This organization allows for better tracking and referencing of historical data.
+- An independent way to manage content tailored specifically to our members' needs. This customization grants us more control and flexibility in managing and updating website content.
+- Integration of practical tools to support our activities, such as a recruitment area, logistics automation for tasks related to onboarding new members, and the creation of a repository of Erasmus experiences (mostly for future work after the MVP is released).
 
-Storage of all role and member information within their respective generation once the school year concludes. This organization allows for better tracking and referencing of historical data.
+## Learning Goals
 
-An independent content management system tailored specifically to our website's needs. This customization grants us more control and flexibility in managing and updating website content.
 
-Integration of practical tools to support branch activities, such as a recruitment area to streamline the recruitment process, logistics automation for tasks related to onboarding new members, and the creation of a repository of Erasmus experiences. The Erasmus experience bank, although planned for implementation after the initial Minimum Viable Product (MVP) launch, aims to assist members in their future work.
+In addition to meeting the functional requirements, one of the primary objectives of this project is to provide an opportunity for members to learn and explore web technologies that they may not have previously encountered. It serves as a valuable learning experience, allowing them to gain practical knowledge and firsthand exposure to the entire process of developing a project from its inception to its release.
 
-By investing in the development of this robust internal member system, we aim to enhance the efficiency and functionality of our website while catering to the unique requirements of NIAEFEUP.
+Furthermore, the project is designed to be maintained and expanded upon by future members, who will assume the responsibility of managing the website and implementing new features. This emphasizes the significance of the work done on this wiki, as it serves as a crucial resource for ensuring seamless knowledge transfer and continuity within the team.# 
 
-Our previous website used a CMS (Content Management System) as its backbone, providing some permissions and a UI to manage the content. However, this system has some limitations and would make it harder to fulfill some of our functional requirements (e.g. event registrations, generations, custom roles) so we decided to put a lot of our effort into developing an internal member. It should include features such as:
-- Customized roles with permissions for certain actions, resembling how Discord works. We found this necessary since there are multiple roles in the branch that frequently change every year.
-- All role and member information should be stored under its generation once the school year is over.
-- Our own way to manage the website's content.
-- Useful tools for the branch's activities, such as a recruitment area, automation of logistics (e.g. when new members join) and a bank of Erasmus experiences (mainly for future work after the MVP is published).
+
