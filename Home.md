@@ -1,6 +1,6 @@
 # Website NIAEFEUP - Backend Documentation
 
-Welcome to the NIAEFEUP BackEnd Documentation!
+Welcome to the NIAEFEUP Backend Documentation!
 
 This documentation is meant to be a guide for the development of the NIAEFEUP BackEnd, and is meant to be used by the developers of the project.
 
