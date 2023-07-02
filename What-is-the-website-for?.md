@@ -2,6 +2,12 @@ This website represents NIAEFEUP (Núcleo de Informática da Associação de Est
 
 The website serves two main purposes: it showcases our portfolio to the public and provides an internal area with content management and auxiliary tools.
 
+## Contents
+
+- <a href="#public-content">Public Content</a>
+- <a href="#member-area">Member Area</a>
+- <a href="#learning-goals">Learning Goals</a>
+
 ## Public Content
 
 One of our main motivations was to create a fresh and modern online platform that effectively showcases our current and past members, highlights our notable projects, and provides insight into our engaging events. We recognized the need to move away from our outdated website and sought to develop a more aesthetically pleasing and contemporary design. This section serves as a public portfolio, allowing visitors to explore our journey and stay up to date with our latest activities.
@@ -22,7 +28,6 @@ The previous iteration of our website relied on a Content Management System (CMS
 - Integration of practical tools to support our activities, such as a recruitment area, logistics automation for tasks related to onboarding new members, and the creation of a repository of Erasmus experiences (mostly for future work after the MVP is released).
 
 ## Learning Goals
-
 
 In addition to meeting the functional requirements, one of the primary objectives of this project is to provide an opportunity for members to learn and explore web technologies that they may not have previously encountered. It serves as a valuable learning experience, allowing them to gain practical knowledge and firsthand exposure to the entire process of developing a project from its inception to its release.
 
