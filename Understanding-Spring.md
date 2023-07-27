@@ -3,29 +3,32 @@ In this project, diving right in and writing code with the flow is possible. How
 ## Contents
 
 - <a href="#spring-vs-spring-boot">Spring vs Spring Boot</a>
+- <a href="#beans-and-dependency-injection">Beans and Dependency Injection</a>
 - <a href="#learning-resources">Learning Resources</a>
 
 ## Spring vs Spring Boot
 
 **Spring**:
 - Lightweight framework widely used to develop Java (or Kotlin) applications.
-- Its most important feature is dependency injection.
+- Its most important feature is dependency injection, which promotes loose coupling and modularity.
 - Offers a vast number of modules that you can use independently from each other (e.g. Spring JDBC, Spring Security, Spring MVC).
 - Doesn't offer features for creating servers, databases, or dependency management.
 - Still has considerable boilerplate, in exchange for more freedom and flexibility.
 
 **Spring Boot**:
 - Built on top of Spring, providing all its features while being easier to use.
-- Widely used to develop REST APIs (our case).
-- Its most important feature is autoconfiguration.
+- Widely used to develop REST APIs (as in our case).
+- Its most important feature is autoconfiguration, which automates the setup process and minimizes manual configurations.
 - Features embedded servers, in-memory database, and dependency management.
-- Greatly reduces boilerplate and lines of code, in exchange for less freedom and flexibility.
+- Greatly reduces boilerplate and lines of code, although it offers less freedom compared to the base Spring framework.
 
 In sum, Spring Boot's motto is taking an opinionated view of the Spring platform, which paves the way for faster and more efficient development.
 
 ![image](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/6c4a3f2e-65fb-40a2-a2ca-41594caa3860)
 
 Sources: [Baeldung](https://www.baeldung.com/spring-vs-spring-boot), [GeeksForGeeks](https://www.geeksforgeeks.org/difference-between-spring-and-spring-boot/), and [JavaTPoint](https://www.javatpoint.com/spring-boot-tutorial).
+
+## Beans and Dependency Injection
 
 ## Learning Resources
 
