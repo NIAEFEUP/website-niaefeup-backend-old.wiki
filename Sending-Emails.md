@@ -3,6 +3,11 @@
 Sending email is really simple with the use of the `EmailService`.
 This class has a single method, `send`, which receives a single argument, an instance of `EmailBuilder`.
 
+## Contents
+
+- <a href="#emailbuilder-subclasses">EmailBuilder subclasses</a>
+- <a href="#creating-a-template">Creating a template</a>
+
 ## EmailBuilder subclasses
 
 ### BaseEmailBuilder
