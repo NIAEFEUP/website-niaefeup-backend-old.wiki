@@ -1,4 +1,4 @@
-This project is done by the [NIAEFEUP](https://ni.fe.up.pt/) student branch at FEUP. If you're a member of NIAEFEUP, please read this guide carefully and reach out to the current project manager. We have a list of [issues](https://github.com/NIAEFEUP/website-niaefeup-backend/issues) but usually have priorities aligned with the team. Otherwise, if you still want to contribute to the website, you can always help by forking the repository and opening a pull request that solves a given issue.
+This project is undertaken by the [NIAEFEUP](https://ni.fe.up.pt/) student branch at FEUP. If you're a member of NIAEFEUP, please read this guide carefully and reach out to the current project manager. We have a list of [issues](https://github.com/NIAEFEUP/website-niaefeup-backend/issues) but usually have priorities aligned with the team. However, if you're not a member but wish to contribute to the website, you can always assist by forking the repository and submitting a pull request that addresses a specific issue.
 
 ## Contents
 
@@ -8,14 +8,14 @@ This project is done by the [NIAEFEUP](https://ni.fe.up.pt/) student branch at F
 ## Steps to Contribute
 
 - Check our list of [issues](https://github.com/NIAEFEUP/website-niaefeup-backend/issues) and choose one that you find interesting.
-- Contact the project manager to inform them of your choice (optionally, you can ask them for issue suggestions).
+- Inform the project manager of your choice (optionally, you can ask them for issue suggestions).
 - Create a new branch from `develop`. We follow a [Gitflow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow) approach and our naming follows the pattern `feature/<new-feature>`, `fix/<bug-explanation>` and so on.
-- We don't have a convention for commit messages but please make your commit history readable and concise.
-- When you have some work done, push your branch and open a Pull Request as a [Draft](https://github.blog/2019-02-14-introducing-draft-pull-requests/). When you're finished, mark it as `Ready for Review`.
-- Don't forget to write tests and documentation (API or wiki) for your new feature!
-- Ask some of your peers for a code review. We currently have a minimum of 2 approvals in order to merge a PR. This is very important to maintain a quality code base and to learn about new additions.
-- If necessary, update your branching by rebasing/merging from `develop`.
-- Congratulations, you can now merge your changes! 🚀 
+- While we don't have a strict convention for commit messages, please ensure your commit history remains readable and concise.
+- Once you have made progress, push your branch and open a Pull Request as a [Draft](https://github.blog/2019-02-14-introducing-draft-pull-requests/). When you're finished, mark it as `Ready for Review`.
+- Don't forget to include tests and documentation (API or wiki) for your new feature!
+- Request a code review from your peers. Currently, we require a minimum of 2 approvals to merge a PR. This practice is vital to maintain a high-quality codebase and to learn from each other's contributions.
+- If needed, update your branching by rebasing/merging from `develop`.
+- Congratulations, you are now ready to merge your changes! 🚀
 
 ## Common Git Commands
 
