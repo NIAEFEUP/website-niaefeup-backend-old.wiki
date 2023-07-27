@@ -23,7 +23,9 @@ In this project, diving right in and writing code with the flow is possible. How
 
 In sum, Spring Boot's motto is taking an opinionated view of the Spring platform, which paves the way for faster and more efficient development.
 
-Sources: [Baeldung](https://www.baeldung.com/spring-vs-spring-boot) and [GeeksForGeeks](https://www.geeksforgeeks.org/difference-between-spring-and-spring-boot/).
+![image](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/6c4a3f2e-65fb-40a2-a2ca-41594caa3860)
+
+Sources: [Baeldung](https://www.baeldung.com/spring-vs-spring-boot), [GeeksForGeeks](https://www.geeksforgeeks.org/difference-between-spring-and-spring-boot/), and [JavaTPoint](https://www.javatpoint.com/spring-boot-tutorial).
 
 ## Learning Resources
 
@@ -31,3 +33,5 @@ Sources: [Baeldung](https://www.baeldung.com/spring-vs-spring-boot) and [GeeksFo
 - [Brief talk about the purpose of Spring Boot and Kotlin](https://www.youtube.com/watch?v=KqgGeKhIiyo)
 - [Spring Boot documentation](https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/)
 - [Spring documentation](https://docs.spring.io/spring-framework/reference/)
+- [Detailed Spring Boot tutorial](https://www.javatpoint.com/spring-boot-tutorial)
+- [Detailed Spring tutorial, separated by modules](https://www.javaguides.net/p/spring-tutorial-beginners-to-expert.html)
