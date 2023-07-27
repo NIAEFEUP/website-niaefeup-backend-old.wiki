@@ -45,11 +45,50 @@ Additionally, you can use `@Bean` to explicitly define beans configured in a fun
 
 ```kotlin
 @Configuration
-public class MyConfig {
+class MyConfig {
     @Bean
-    public MyBean myBean() {
+    fun myBean(): MyBean {
         return new MyBean();
     }
+}
+```
+
+Read more about configuration on the [[Configuration]] page.
+
+With your beans defined, you can use them in all your classes without the need to instantiate or configure dependencies ever again! There are 3 ways we use them in our project:
+
+1. Inject them directly into a component's constructor
+
+```kotlin
+@Service
+class AccountService(
+    private val repository: AccountRepository,
+    private val encoder: PasswordEncoder,
+    private val fileUploader: FileUploader
+) {
+    // Service implementation
+}
+```
+
+2. Use `@Autowired` in a non-component class
+
+```kotlin
+@ControllerTest
+class AccountControllerTest @Autowired constructor(
+    val mockMvc: MockMvc,
+    val objectMapper: ObjectMapper,
+    val repository: AccountRepository
+)
+```
+
+3. Use the application's context
+
+There are some rare cases where Spring won't be able to inject dependencies in the constructor (e.g. the abstract non-component `EntityDto` class). In this case, we can request beans at runtime using our custom class `ApplicationContextUtils`:
+
+```kotlin
+companion object {
+    private val objectMapper = ApplicationContextUtils.getBean(ObjectMapper::class.java)
+    private val validator = ApplicationContextUtils.getBean(Validator::class.java)
 }
 ```
 
