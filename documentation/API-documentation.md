@@ -1,5 +1,11 @@
 API documentation is generated through the use of the [Spring REST Docs API specification Integration (aka restdocs-api-spec)](https://github.com/ePages-de/restdocs-api-spec), a [Spring Rest Docs](https://spring.io/projects/spring-restdocs) extension that builds an [OpenAPI specification](https://www.openapis.org/) or a [Postman collection](https://learning.postman.com/docs/sending-requests/intro-to-collections/) from its description, included in the controller tests. To see examples of how to document the API, hop to one of the controller tests.
 
+## Contents
+
+- <a href="#generating-the-api-specification">Generating the API specification</a>
+- <a href="#how-to-document-the-api">How to document the API</a>
+- <a href="#note-about-the-state-of-the-documentation-framework">Note about the state of the documentation framework</a>
+
 # Generating the API specification
 ## With IntelliJ
 Run the `generateDocs` gradle task to generate the OpenAPI specification or the Postman collection.
