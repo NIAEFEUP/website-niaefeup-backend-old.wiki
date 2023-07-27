@@ -30,6 +30,29 @@ Sources: [Baeldung](https://www.baeldung.com/spring-vs-spring-boot), [GeeksForGe
 
 ## Beans and Dependency Injection
 
+As previously said, one of Spring's main features is dependency injection. To understand how this works, we need to learn about Spring Components and Beans.
+
+Any class annotated with `@Component` will be considered a **Spring Component**, which is managed by the [Spring Container](https://www.javaguides.net/2018/10/spring-ioc-container-overview.html). This allows Spring to detect that class, instantiate them (which are now named **beans**) and provide them via dependency injection. There are more annotations to mark components, used to convey the roles of the classes, such as `@Controller`, `@Service`, and `@Repository`.
+
+```kotlin
+@Component
+class MyComponent {
+    // Class implementation
+}
+```
+
+Additionally, you can use `@Bean` to explicitly define beans configured in a function. They are commonly used in `@Configuration` classes:
+
+```kotlin
+@Configuration
+public class MyConfig {
+    @Bean
+    public MyBean myBean() {
+        return new MyBean();
+    }
+}
+```
+
 ## Learning Resources
 
 - [Youtube playlist that introduces Spring Boot w/ Kotlin in a very practical way](https://www.youtube.com/watch?v=TJcshrJOnsE&list=PL6gx4Cwl9DGDPsneZWaOFg0H2wsundyGr)
@@ -38,3 +61,4 @@ Sources: [Baeldung](https://www.baeldung.com/spring-vs-spring-boot), [GeeksForGe
 - [Spring documentation](https://docs.spring.io/spring-framework/reference/)
 - [Detailed Spring Boot tutorial](https://www.javatpoint.com/spring-boot-tutorial)
 - [Detailed Spring tutorial, separated by modules](https://www.javaguides.net/p/spring-tutorial-beginners-to-expert.html)
+- [Open source Spring Boot projects](https://stackoverflow.com/questions/54782469/are-there-any-big-spring-boot-open-source-projects)
