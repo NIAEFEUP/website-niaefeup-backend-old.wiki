@@ -36,7 +36,7 @@ Run the following command in your shell:
 
 We use [`ktlint`](https://ktlint.github.io/) to ensure a consistent coding style according to the community standards, through a [Gradle plugin](https://github.com/jlleitschuh/ktlint-gradle).
 
-To make your life easier, we recommend turning on `Reformat code` and `Optimize imports` under `Settings -> Tools -> Actions on Save`. Additionally, you should go to `Settings -> Editor -> Code Style -> Kotlin -> Imports` and disable wildcard imports (use single name import for all options and deactivate `Packages to Use Import with '*'`.
+To make your life easier, we recommend turning on `Reformat code` and `Optimize imports` under `Settings -> Tools -> Actions on Save`. Additionally, you should go to `Settings -> Editor -> Code Style -> Kotlin -> Imports` and disable wildcard imports (use single name import for all options and remove all `Packages to Use Import with '*'`.
 
 #### With IntelliJ
 Although IntelliJ does not provide linting suggestions for Kotlin out of the box, you can use a [third-party plugin](https://plugins.jetbrains.com/plugin/15057-ktlint-unofficial-/) to run the linter at real time.
