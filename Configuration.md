@@ -45,7 +45,7 @@ data class AuthConfigProperties(
 )
 ```
 
-Here, the corresponding properties would be `auth.public-key`, `auth.private-key`, and so on. This way, you can organize and manage related configurations within the application.properties file more efficiently.
+Here, the corresponding properties would be `auth.public-key`, `auth.private-key`, and so on. This way, you can organize and manage related configurations within the `application.properties` file more efficiently.
 
 ### Creating New Property Files
 
