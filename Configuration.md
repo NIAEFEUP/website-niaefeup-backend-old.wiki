@@ -1,0 +1,59 @@
+Spring Boot simplifies the setup process for developers by enabling them to run their applications without manual configuration. Nevertheless, as projects evolve, it becomes inevitable to customize or extend the default settings provided by Spring Boot. In this section, we will explore how to configure the modules installed in the application or utilize Spring's configuration for custom classes.
+
+Prior to proceeding, it is crucial to read [[Understanding Spring]] to gain a better grasp of Spring Beans.
+
+## Contents
+
+- <a href="#configuring-properties-in-resources">Configuring Properties in Resources</a>
+- <a href="#configuring-with-beans">Configuring with Beans</a>
+- <a href="#logging">Logging</a>
+
+## Configuring Properties in Resources
+
+The primary approach to configuring Spring Boot modules is through the properties specified in resources/application.properties. These properties encompass settings for various aspects such as database, server, or [JPA](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/) configurations. Represented as simple key-value pairs, these properties follow a format similar to a common .env file.
+
+For assistance, developers can refer to the [extensive list of properties](https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html) provided by Spring Boot or rely on their IDE for guidance. If unsure about the existence of a particular property, a quick Google search can often yield helpful results.
+
+Here's an example of how to configure the development database:
+
+```
+spring.datasource.url=jdbc:h2:file:~/website-be-h2-db
+spring.datasource.username=h2dev
+spring.datasource.password=
+```
+
+### Creating Custom Properties
+
+In `application.properties`, you have the flexibility to define properties with any name you desire. Accessing these properties is straightforward – you simply declare a class (typically annotated with `@Configuration`) and a field annotated with `@Value(<name-of-the-property>)`. For instance, if you create a property named `cors.allow-origin`, you can utilize it in a class as follows
+
+```kotlin
+@Value("\${cors.allow-origin}")
+final lateinit var origin: String
+```
+
+The use of `lateinit` allows Spring to initialize the field without needing to use something like `final val origin: String? = null`. If you find any of this confusing, consider delving into further explanations about Kotlin classes.
+
+Additionally, you can define prefixes and group related properties in a class. For example:
+
+```kotlin
+@ConfigurationProperties(prefix = "auth")
+data class AuthConfigProperties(
+    val publicKey: RSAPublicKey,
+    val privateKey: RSAPrivateKey,
+    val jwtAccessExpirationMinutes: Long,
+    val jwtRefreshExpirationDays: Long
+)
+```
+
+Here, the corresponding properties would be `auth.public-key`, `auth.private-key`, and so on. This way, you can organize and manage related configurations within the application.properties file more efficiently.
+
+### Creating New Property Files
+
+
+
+Sources: [TutorialsPoint](https://www.tutorialspoint.com/spring_boot/spring_boot_application_properties.htm) and [Baeldung](https://www.baeldung.com/properties-with-spring)
+
+## Configuring with Beans
+
+## Logging
+
