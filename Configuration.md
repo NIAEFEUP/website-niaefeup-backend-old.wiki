@@ -142,3 +142,14 @@ Sources: [Spring Docs (@Bean Annotation)](https://docs.spring.io/spring-framewor
 
 ## Logging
 
+In this project, we utilize [SLF4J](https://www.baeldung.com/slf4j-with-log4j2-logback) as our logging framework, which offers a straightforward and consistent method to generate logs at various levels (such as info, warn, debug, error, etc.). These logs prove to be more valuable than basic console prints.
+
+By incorporating the `Logging` interface, any class gains access to this logger.
+
+```kotlin
+interface Logging {
+    val logger: Logger get() = getLogger(this::class.java)
+}
+```
+
+Alternative approaches were considered for implementation, as explained in the [Added Logging interface #118](https://github.com/NIAEFEUP/website-niaefeup-backend/pull/118) pull request, shedding light on the rationale behind this decision. Another intriguing implementation could involve [creating a `Logger` bean](https://medium.com/simars/inject-loggers-in-spring-java-or-kotlin-87162d02d068) and injecting it into the classes. However, this method is more complex and has the drawback of either requiring the classes to be Spring components or needing access to the application's context.
