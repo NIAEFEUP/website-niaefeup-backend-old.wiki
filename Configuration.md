@@ -49,9 +49,9 @@ Here, the corresponding properties would be `auth.public-key`, `auth.private-key
 
 ### Creating New Property Files
 
-It's also possible to property files other than the default `application.properties` that work in the same way. In our project, we have the example of `validation_errors.properties` that includes error messages related to validation.
+You can create property files other than the default `application.properties`, and they function similarly. For instance, in our project, we have `validation_errors.properties`, which contains error messages related to validation.
 
-There are 2 main ways to use these files. Similarly to using a prefix, you can create a configuration class holding all of the files' properties by using the `@PropertySource` annotation. It's also possible to use `@PropertySources` to specify multiple files. Similarly to the example above, we could create a file for upload configurations:
+There are two main approaches to employing these files. First, like using a prefix, you can create a configuration class that holds all the properties from the file by utilizing the `@PropertySource` annotation. Alternatively, you can use `@PropertySources` to specify multiple files. For example, we could create a file to handle upload configurations:
 
 ```kotlin
 @PropertySource("classpath:upload.properties")
@@ -64,7 +64,7 @@ class UploadConfigProperties(
 )
 ```
 
-The other way is how we access properties in `validation_errors.properties`. In this case, the validator used by Spring has the option to take a custom message source with as many property files as we want. The concept should be clear once you look at the code example and read more about bean configuration.
+The other way is how we access properties in `validation_errors.properties`. In this scenario, the Spring validator allows the option to use a custom message source capable of handling multiple property files, offering extensive customization capabilities. The concept should be clear once you look at the code example and read more about bean configuration.
 
 ```kotlin
 @Configuration
