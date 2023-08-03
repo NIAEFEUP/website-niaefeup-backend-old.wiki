@@ -105,9 +105,40 @@ annotation class NullOrNotBlank(
 
 You can read more about the usage of these error messages by reading the wiki section(s) about models and validation.
 
-Sources: [TutorialsPoint](https://www.tutorialspoint.com/spring_boot/spring_boot_application_properties.htm) and [Baeldung](https://www.baeldung.com/properties-with-spring)
+Sources: [TutorialsPoint](https://www.tutorialspoint.com/spring_boot/spring_boot_application_properties.htm) and [Baeldung](https://www.baeldung.com/properties-with-spring).
 
 ## Configuring with Beans
+
+Before proceeding with this section, please ensure that you have read the [[Understanding Spring]] page and have a solid understanding of how Spring beans function.
+
+While configuring Spring modules in a properties file can be highly useful, it does have certain limitations. For instance, what if you need to utilize some logic to configure a module? Or what if you want to configure custom classes without having to re-initialize them every time they are used? This is where configuration classes come into play!
+
+Inside the `config/` package, you will come across several classes annotated with `@Configuration`. These classes contain methods that define beans used throughout the project. This approach provides a straightforward way to make use of Spring's dependency injection and configure the initialization of these classes in a single place. Similar to the validation configuration example we saw earlier, let's explore another example:
+
+```kotlin
+@Configuration
+class UploadConfig(
+    private val uploadConfigProperties: UploadConfigProperties
+) {
+    @Bean
+    fun fileUploader(): FileUploader {
+        return when (uploadConfigProperties.provider) {
+            "cloudinary" -> CloudinaryFileUploader(
+                uploadConfigProperties.cloudinaryBasePath ?: "/",
+                Cloudinary(uploadConfigProperties.cloudinaryUrl ?: throw Error("Cloudinary URL not provided"))
+            )
+            else -> StaticFileUploader(
+                uploadConfigProperties.staticPath?.let { ResourceUtils.getFile(it).absolutePath } ?: "",
+                uploadConfigProperties.staticServe ?: "localhost:8080"
+            )
+        }
+    }
+}
+```
+
+In this case, the `UploadConfig` class makes use of a class holding the properties related to uploads and determines the appropriate type of file uploader to use whenever it is required. Note that by default, a bean has a singleton scope, meaning that an instance will be initialized once during startup and used throughout the application. This can be changed by specifying [bean scopes](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html#beans-java-specifying-bean-scope). Occasionally, it might also be useful to [initialize a bean lazily](https://www.baeldung.com/spring-lazy-annotation).
+
+Sources: [Spring Docs (@Bean Annotation)](https://docs.spring.io/spring-framework/reference/core/beans/java/bean-annotation.html) and [Spring Docs (Bean Scopes)](https://docs.spring.io/spring-framework/reference/core/beans/factory-scopes.html).
 
 ## Logging
 
