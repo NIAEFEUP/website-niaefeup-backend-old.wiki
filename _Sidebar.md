@@ -6,15 +6,15 @@
 - [[How to Contribute]]
 - [[FAQ]]
 
-**Code Details**
+**Architecture Details**
 - [[Configuration]]
 - [[Models (entities, validation, repositories, relationships)]]
 - [[Controllers (routes, services and DTOs)]]
+
+**Implementation Details**
 - [[Authentication]]
 - [[Sending Emails]]
 - [[File Upload]]
-
-**Implementation Details**
 - [[Roles and Generations]]
 - [[Projects and Events]]
 
