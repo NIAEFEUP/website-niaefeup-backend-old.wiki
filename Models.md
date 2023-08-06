@@ -68,9 +68,9 @@ In this example, we use `@field` since the fields are declared directly in the c
 
 ### Creating a Custom Validator
 
-We would be very limited if we could only use the validators provided by Spring. It's crucial to be able to implement our own custom validators according to the business logic and data used in our application. Doing so is very simple and you can find examples of this under `utils/validation`.
+Our capabilities would be significantly restricted if we were solely reliant on Spring's provided validators. The ability to design and implement our own custom validators tailored to the specific business logic and data within our application is of utmost importance. This process is straightforward, and illustrative instances can be found within the `utils/validation` package.
 
-To create a validator, we need 2 things: A class extending `ConstraintValidator` and an annotation class referencing the validator. Like so:
+To craft a validator, we need two fundamental components: a class that extends `ConstraintValidator`, and an annotation class that references the validator. It can be depicted as follows:
 
 ```kotlin
 @Target(AnnotationTarget.FIELD)
@@ -90,17 +90,19 @@ class NullOrNotBlankValidator : ConstraintValidator<NullOrNotBlank, String?> {
 }
 ```
 
-Every custom validator has this structure, so let's break it down. As for the annotation class, there are a few things to understand:
-- `@Target`defines which code elements can be targets of the annotation. In this case, it can only be used in class fields.
-- `@Retention`
-- `@Constraint` informs that this annotation is validated by Spring/JPA/Jakarta and follows its required structure. It also links the respective validator or validators if it should be used for different types.
-- `@MustBeDocumented` informs that this annotation should appear in the target's documentation.
-- The class structure required 3 fields:
-  - `message` is the error returned by the validator if the target is not valid. If wrapped with `{}` the error is retrieved from the configuration's properties (read more in [[Configuration]]).
-  - 
+This blueprint is consistent for every custom validator, so let's dissect it. Concerning the annotation class, several aspects warrant comprehension:
+- `@Target`specifies the elements of code to which the annotation can be applied. In this instance, it's exclusively usable for class fields.
+- `@Retention` dictates whether the annotation is stored in binary output and remains accessible for reflection. By default (runtime), both conditions are true, and you likely won't need to configure it.
+- `@Constraint` denotes that this annotation undergoes validation by Spring/JPA/Jakarta and adheres to their defined structure. It also associates the corresponding validator or validators (when used for multiple types).
+- `@MustBeDocumented` indicates that this annotation should appear in the target's documentation.
+- The class structure requires 3 fields:
+  - `message` serves as the error message returned by the validator when the target isn't valid. If enclosed within `{}`, the error is retrieved from the configuration properties (further elaborated in [[Configuration]]).
+  - `groups` allows you to define under which circumstances this validation should be triggered (read more [here](https://reflectoring.io/bean-validation-with-spring-boot/#using-validation-groups-to-validate-objects-differently-for-different-use-cases)).
+  - `payload` enables you to define a payload to be passed with the validation (rarely used).
 
-As for the validator, you should note the following:
-- 
+Turning our attention to the validator, it's important to note the following:
+- There are two generics you need to define: the annotation class and the target type.
+- The pivotal `isValid()` method delineates the validation logic for the intended value. The `initialize()` method can also be overridden if deemed necessary.
 
 ### Validating an entity
 
