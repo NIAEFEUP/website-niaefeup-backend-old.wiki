@@ -8,7 +8,8 @@
 
 **Architecture Details**
 - [[Configuration]]
-- [[Models (entities, validation, repositories, relationships)]]
+- [[Models]]
+- [[Repositories]]
 - [[Controllers (routes, services and DTOs)]]
 
 **Implementation Details**
