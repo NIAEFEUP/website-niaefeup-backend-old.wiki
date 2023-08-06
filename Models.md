@@ -106,6 +106,21 @@ Turning our attention to the validator, it's important to note the following:
 
 ### Validating an entity
 
+Defining validations in the model is not enough to start returning understandable errors to the users. We need to create a validator and manually validate an entity whenever we dim necessary, like so:
+
+```kotlin
+fun ensureValid(entity: T): T {
+    val validator = LocalValidatorFactoryBean()
+    val violations = validator.validate(entity)
+    if (violations.isNotEmpty()) {
+        throw ConstraintViolationException(violations)
+    }
+    return entity
+}
+```
+
+This logic is already contained in `EntityDto` and automatically executed when creating or updating entities, so you most likely won't need to write any of this code. However, you should still be aware of this mechanic so it won't surprise you if a different situation arises. In our case, the validator is defined in ´ValidationConfig` instead of being initialized every time we run the `ensureValid()` function (read more about it in [[Configuration]] and [[Understanding Spring]]).
+
 ## Relationships
 
 ## JSON Management
