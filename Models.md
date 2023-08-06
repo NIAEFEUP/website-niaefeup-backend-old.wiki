@@ -68,6 +68,40 @@ In this example, we use `@field` since the fields are declared directly in the c
 
 ### Creating a Custom Validator
 
+We would be very limited if we could only use the validators provided by Spring. It's crucial to be able to implement our own custom validators according to the business logic and data used in our application. Doing so is very simple and you can find examples of this under `utils/validation`.
+
+To create a validator, we need 2 things: A class extending `ConstraintValidator` and an annotation class referencing the validator. Like so:
+
+```kotlin
+@Target(AnnotationTarget.FIELD)
+@Retention(AnnotationRetention.RUNTIME)
+@Constraint(validatedBy = [NullOrNotBlankValidator::class])
+@MustBeDocumented
+annotation class NullOrNotBlank(
+    val message: String = "{null_or_not_blank.error}",
+    val groups: Array<KClass<*>> = [],
+    val payload: Array<KClass<Payload>> = []
+)
+
+class NullOrNotBlankValidator : ConstraintValidator<NullOrNotBlank, String?> {
+    override fun isValid(value: String?, context: ConstraintValidatorContext?): Boolean {
+        return value == null || value.isNotBlank()
+    }
+}
+```
+
+Every custom validator has this structure, so let's break it down. As for the annotation class, there are a few things to understand:
+- `@Target`defines which code elements can be targets of the annotation. In this case, it can only be used in class fields.
+- `@Retention`
+- `@Constraint` informs that this annotation is validated by Spring/JPA/Jakarta and follows its required structure. It also links the respective validator or validators if it should be used for different types.
+- `@MustBeDocumented` informs that this annotation should appear in the target's documentation.
+- The class structure required 3 fields:
+  - `message` is the error returned by the validator if the target is not valid. If wrapped with `{}` the error is retrieved from the configuration's properties (read more in [[Configuration]]).
+  - 
+
+As for the validator, you should note the following:
+- 
+
 ### Validating an entity
 
 ## Relationships
