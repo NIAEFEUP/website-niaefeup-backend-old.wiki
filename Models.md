@@ -14,7 +14,39 @@ For development, an H2 database is used and persisted in a file specified in `ap
 
 ## Entities
 
-Entities represent the application's core objects that represent real-world entities or concepts in the website's domain. In Spring, they are simple classes (POJOS) annotated with `@Entity`. They typically contain only the entity's properties, annotations related to validation, database or JSON modeling, and sometimes simple methods helping to interact with that entity.
+Entities play a vital role in web applications, representing the core objects that mirror real-world entities or concepts within the website's domain. In Spring, entities are implemented as simple classes (POJOs) annotated with `@Entity`. These classes typically define the entity's properties and incorporate annotations related to validation, database mapping, JSON serialization, and occasionally simple methods without business logic.
+
+Take a look at this example of a typical entity:
+
+```kotlin
+@Entity
+class Account(
+    @field:Size(min = Constants.Name.minSize, max = Constants.Name.maxSize)
+    var name: String,
+
+    @Column(unique = true)
+    @field:NotEmpty
+    @field:Email
+    var email: String,
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY, required = true)
+    @field:Size(min = Constants.Password.minSize, max = Constants.Password.maxSize)
+    var password: String,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+) {
+    fun getFirstName(): String {
+        return name.split(" ")[0]
+    }
+}
+```
+
+Note the `@Id` and `@GeneratedValue` annotations, instructing Spring to use the id field as the database table's identifier and to generate its value automatically. The field is initialized to null by default to facilitate entity initialization, especially during testing.
+
+For better maintainability, it is advisable to use constants, like the ones shown above, when adding validations to your model. This practice allows for easier adjustments of values when required in production.
+
+The significance of other present annotations will be explained in the following sections.
 
 ## Validation
 
