@@ -61,7 +61,7 @@ For more information about the DTOs, refer to the [[Models]] wiki page.
     - `controller/` - Methods that register endpoints for the app (more in [[Controllers]])
     - `model/` - Database entity models (Spring Data JPA entities, more in [[Models]])
     - `dto/` - Data Transfer Objects for creating and modifying entities
-    - `repository/` - Data access layer methods (Spring Data repositories)
+    - `repository/` - Data access layer methods (Spring Data repositories, more in [[Repositories]])
     - `service/` - Business logic for the controllers
     - `utils/` - Auxiliary packages used in the project
       - `extensions/` - [Extension functions](https://kotlinlang.org/docs/extensions.html) used throughout the project
