@@ -14,6 +14,8 @@ For development, an H2 database is used and persisted in a file specified in `ap
 
 ## Entities
 
+Entities represent the application's core objects that represent real-world entities or concepts in the website's domain. In Spring, they are simple classes (POJOS) annotated with `@Entity`. They typically contain only the entity's properties, annotations related to validation, database or JSON modeling, and sometimes simple methods helping to interact with that entity.
+
 ## Validation
 
 ## Relationships
