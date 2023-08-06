@@ -42,13 +42,33 @@ class Account(
 }
 ```
 
-Note the `@Id` and `@GeneratedValue` annotations, instructing Spring to use the id field as the database table's identifier and to generate its value automatically. The field is initialized to null by default to facilitate entity initialization, especially during testing.
-
-For better maintainability, it is advisable to use constants, like the ones shown above, when adding validations to your model. This practice allows for easier adjustments of values when required in production.
+There are a few things to note here:
+- The `@Id` and `@GeneratedValue` annotations instruct Spring to use the id field as the database table's identifier and to generate its value automatically. The field is initialized to null by default to facilitate entity initialization, especially during testing.
+- For better maintainability, it is advisable to use constants, like the ones shown above, when adding validations to your model. This practice allows for easier adjustments of values when required in production.
+- Use `var` for fields that can be changed and `val` otherwise (be aware that they **can still be changed** if you create a new object with the same ID and persist it).
 
 The significance of other present annotations will be explained in the following sections.
 
+Source: [Spring Data JPA Docs](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/)
+
 ## Validation
+
+Validating user-submitted data, such as forms, is crucial for any website. Different frameworks have their unique approaches to achieving this, and in the case of Spring, it employs validation annotations directly on the model's definition, providing a concise and clear way to define entities.
+
+Spring Boot offers a variety of validators that can be referred to in [this list](https://www.sourcecodeexamples.net/2021/03/java-bean-validation-annotation-list.html) (please verify if the list is up-to-date).
+
+Let's consider one of the fields mentioned earlier:
+
+```kotlin
+@field:Size(min = Constants.Name.minSize, max = Constants.Name.maxSize)
+var name: String
+```
+
+In this example, we use `@field` since the fields are declared directly in the constructor (using `var`). If we omit this specification, the validations will only be applied to the constructor parameters. This can lead to issues since serialization typically does not use the constructor!
+
+### Creating a Custom Validator
+
+### Validating an entity
 
 ## Relationships
 
