@@ -11,6 +11,7 @@
 - [[Models]]
 - [[Repositories]]
 - [[Controllers (routes, services and DTOs)]]
+- [[Error Handling]]
 
 **Implementation Details**
 - [[Authentication]]
