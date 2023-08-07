@@ -171,6 +171,8 @@ This will generate a schema corresponding to what's shown below:
 
 ### One-to-Many Relationships
 
+mostrar one direction e bi-directional
+
 ### Many-to-Many Relationships
 
 ### Relationship Modifiers
