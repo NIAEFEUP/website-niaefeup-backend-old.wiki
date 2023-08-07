@@ -165,6 +165,10 @@ The key takeaways from this are:
 - `Person` class assumes the role of the relationship's owner, thereby hosting the foreign key pertaining to the dog.
 - While the `Dog` class isn't the owner of the relationship, you can optionally employ `@OneToOne` with the `mappedBy` parameter (identifying the field in the owner class) to establish a bidirectional relationship. For those concerned about performance considerations, alternative methods for implementing bidirectional one-to-one relationships are available [here](https://www.baeldung.com/jpa-one-to-one).
 
+This will generate a schema corresponding to what's shown below:
+
+![website](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/f6a63c54-61fa-4541-ac58-e782d4b7f63c)
+
 ### One-to-Many Relationships
 
 ### Many-to-Many Relationships
