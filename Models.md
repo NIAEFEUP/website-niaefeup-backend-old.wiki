@@ -11,6 +11,7 @@ For development, an H2 database is used and persisted in a file specified in `ap
 - <a href="#relationships">Relationships</a>
 - <a href="#json-management">JSON Management</a>
 - <a href="#embeddables-and-converters">Embeddables and Converters</a>
+- <a href="#embeddables-and-converters">Entity Listeners</a>
 
 ## Entities
 
@@ -64,7 +65,7 @@ Let's consider one of the fields mentioned earlier:
 var name: String
 ```
 
-In this example, we use `@field` since the fields are declared directly in the constructor (using `var`). If we omit this specification, the validations will only be applied to the constructor parameters. This can lead to issues since serialization typically does not use the constructor!
+In this example, we use `@field` since the fields are declared directly in the constructor (using `var`). If we omit this specification, the validations will only be applied to the constructor parameters. This will lead to issues since validation is executed after the constructor phase! Note that annotations unrelated to validation (such as database or JSON management) **do not need** to use this modifier.
 
 ### Creating a Custom Validator
 
@@ -106,7 +107,7 @@ Turning our attention to the validator, it's important to note the following:
 
 ### Validating an entity
 
-Defining validations in the model is not enough to start returning understandable errors to the users. We need to create a validator and manually validate an entity whenever we dim necessary, like so:
+Mere specification of validations within the model doesn't suffice to ensure user-friendly error responses. To achieve this, we must design a custom validator and manually execute validation on entities whenever deemed necessary. Here's a snippet illustrating this process:
 
 ```kotlin
 fun ensureValid(entity: T): T {
@@ -119,10 +120,77 @@ fun ensureValid(entity: T): T {
 }
 ```
 
-This logic is already contained in `EntityDto` and automatically executed when creating or updating entities, so you most likely won't need to write any of this code. However, you should still be aware of this mechanic so it won't surprise you if a different situation arises. In our case, the validator is defined in ´ValidationConfig` instead of being initialized every time we run the `ensureValid()` function (read more about it in [[Configuration]] and [[Understanding Spring]]).
+It's important to note that this mechanism is already encapsulated within `EntityDto` and automatically triggered during entity creation or update operations. Thus, you likely won't need to manually implement this code. However, understanding this process is beneficial to anticipate potential scenarios. In our context, the validator is defined within `ValidationConfig` rather than being instantiated each time the `ensureValid()` function is invoked (for further insights, refer to [[Configuration]] and [[Understanding Spring]]).
+
+Furthermore, since we're throwing an exception, it needs to be handled in an error controller. Read more about it in [[Error Handling]].
+
+Source: [Reflectoring](https://reflectoring.io/bean-validation-with-spring-boot/).
 
 ## Relationships
+
+Since our website follows a relational database schema, it is crucial to understand how it works in Spring. This facet of JPA can be hard to manage without a solid grasp, so careful reading is advised. Familiarity with SQL databases is recommended before diving into this section.
+
+### One-to-One Relationships
+
+Among the various relationship types, the one-to-one relationship stands as the simplest. Defining it requires just two straightforward steps. To facilitate comprehension, let's examine an illustrative scenario involving a person and a dog:
+
+```kotlin
+@Entity
+class Person(
+    val name: String,
+
+    @OneToOne
+    @JoinColumn(name = "dog_id", referencedColumnName = "id")
+    val dog: Dog,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+
+@Entity
+class Dog(
+    val name: String,
+
+    @OneToOne(mappedBy = "dog")
+    @JsonIgnore // avoid infinite recursion in serialization
+    val owner: Person,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+```
+
+The key takeaways from this are:
+- `@JoinColumn(name = "dog_id", referencedColumnName = "id")` crafts the foreign key for the relationship. In this case, both parameters could have been omitted as their default values coincide.
+- `Person` class assumes the role of the relationship's owner, thereby hosting the foreign key pertaining to the dog.
+- While the `Dog` class isn't the owner of the relationship, you can optionally employ `@OneToOne` with the `mappedBy` parameter (identifying the field in the owner class) to establish a bidirectional relationship. For those concerned about performance considerations, alternative methods for implementing bidirectional one-to-one relationships are available [here](https://www.baeldung.com/jpa-one-to-one).
+
+### One-to-Many Relationships
+
+### Many-to-Many Relationships
+
+### Relationship Modifiers
+
+- Fetch Type
+
+ola
+
+- Cascade Type / On Delete
+
+adeus
+
+- Ordering by Column
+
+yo
+
+- Validating under Relationships
+
+yo
+
+Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-relational-mapping-with-spring-boot-jpa-and-hibernate-18cdfc51b4f0), [Baeldung](https://www.baeldung.com/jackson-bidirectional-relationships-and-infinite-recursion#bd-deserialize), and [Rogue Modron](https://rogue-modron.blogspot.com/2019/03/mappedby-ordercolumn-hibernate.html)
 
 ## JSON Management
 
 ## Embeddables and Converters
+
+## Entity Listeners
