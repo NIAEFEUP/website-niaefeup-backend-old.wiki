@@ -165,7 +165,7 @@ The key takeaways from this are:
 - `Person` class assumes the role of the relationship's owner, thereby hosting the foreign key pertaining to the dog.
 - While the `Dog` class isn't the owner of the relationship, you can optionally employ `@OneToOne` with the `mappedBy` parameter (identifying the field in the owner class) to establish a bidirectional relationship. For those concerned about performance considerations, alternative methods for implementing bidirectional one-to-one relationships are available [here](https://www.baeldung.com/jpa-one-to-one).
 
-This will generate a schema corresponding to what's shown below:
+This will generate a database schema corresponding to what's shown below:
 
 ![website](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/f6a63c54-61fa-4541-ac58-e782d4b7f63c)
 
@@ -198,7 +198,7 @@ class Dog(
 ```
 
 Once again, let's break this down:
-- Even though the Dog table will hold the foreign key to its owner, we are creating a one-way relationship and thus do not have access to the owner in the Dog class. For that reason, we can define a `@JoinColumn` on the Person class to achieve the same result.
+- Even though the `Dog` table will hold the foreign key to its owner, we are creating a one-way relationship and thus do not have access to the owner in the `Dog` class. For that reason, we can define a `@JoinColumn` on the `Person` class to achieve the same result.
 - The `@JoinColumn` annotation also offers optional parameters for defining the column name and the referenced ID's name.
 - `@Valid` is used so that a validator checks the entities in the relationship as well, which **does not** happen by default!
 
@@ -229,9 +229,49 @@ class Dog(
 )
 ```
 
-In this scenario, the Dog class is annotated with `@ManyToOne` and holds the `@JoinColumn` responsible for establishing the reference to its owner. On the Person side, the property that maps the relationship in the Dog class must be specified.
+In this scenario, the `Dog` class is annotated with `@ManyToOne` and holds the `@JoinColumn` responsible for establishing the reference to its owner. On the `Person` side, the property that maps the relationship in the `Dog` class must be specified.
+
+Both examples should generate a database schema similar to what's shown below:
+
+![website](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/73e8e742-4a61-4ac1-a1ea-e770ccfe80fb)
 
 ### Many-to-Many Relationships
+
+Creating a many-to-many relationship is very similar to a one-to-many but has a few key differences. Let's take the previous example and imagine a situation where more than one person can share the ownership of a dog:
+
+```kotlin
+@Entity
+class Person(
+    val name: String,
+
+    @ManyToMany
+    @JoinTable(
+        name = "owner_dog",
+        joinColumns = [JoinColumn(name = "owner_id", referencedColumnName = "id")],
+        inverseJoinColumns = [JoinColumn(name = "dog_id", referencedColumnName = "id")]
+    )
+    val dogs: List<@Valid Dog>,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+
+@Entity
+class Dog(
+    val name: String,
+
+    @ManyToMany(mappedBy = "dogs")
+    val owners: List<Person>, // Assuming we don't want to validate the dog's owners
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+```
+
+The key differences here are:
+- Instead of creating a join column, we use `@JoinTable` to generate a table to hold the many-to-many relationship. Note that all of the parameters are optional and using the default values is usually enough.
+- `Person` is the owner of the relationship. We could theoretically omit the list of owners from the `Dog` class if only want a one-way relationship but, in that case, you should use a **one-to-many relationship**.
+- We need to define `@ManyToMany` on both sides but the non-owner side (`Dog` in the example) must specify the property that maps the relationship in the owner class (`Person`).
 
 ### Relationship Modifiers
 
@@ -251,7 +291,7 @@ yo
 
 yo
 
-Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-relational-mapping-with-spring-boot-jpa-and-hibernate-18cdfc51b4f0), [Baeldung](https://www.baeldung.com/jackson-bidirectional-relationships-and-infinite-recursion#bd-deserialize), and [Rogue Modron](https://rogue-modron.blogspot.com/2019/03/mappedby-ordercolumn-hibernate.html)
+Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-relational-mapping-with-spring-boot-jpa-and-hibernate-18cdfc51b4f0), [Baeldung](https://www.baeldung.com/jackson-bidirectional-relationships-and-infinite-recursion#bd-deserialize), and [Rogue Modron](https://rogue-modron.blogspot.com/2019/03/mappedby-ordercolumn-hibernate.html).
 
 ## JSON Management
 
