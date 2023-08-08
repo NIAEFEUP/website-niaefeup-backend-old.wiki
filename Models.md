@@ -182,7 +182,7 @@ class Person(
 
     @OneToMany
     @JoinColumn
-    val dogs: List<@Valid Dog>,
+    val dogs: List<Dog>,
 
     @Id @GeneratedValue
     val id: Long? = null
@@ -200,7 +200,6 @@ class Dog(
 Once again, let's break this down:
 - Even though the `Dog` table will hold the foreign key to its owner, we are creating a one-way relationship and thus do not have access to the owner in the `Dog` class. For that reason, we can define a `@JoinColumn` on the `Person` class to achieve the same result.
 - The `@JoinColumn` annotation also offers optional parameters for defining the column name and the referenced ID's name.
-- `@Valid` is used so that a validator checks the entities in the relationship as well, which **does not** happen by default!
 
 For a bi-directional relationship, the approach would be slightly different:
 
@@ -210,7 +209,7 @@ class Person(
     val name: String,
 
     @OneToMany(mappedBy = "owner")
-    val dogs: List<@Valid Dog>,
+    val dogs: List<Dog>,
 
     @Id @GeneratedValue
     val id: Long? = null
@@ -237,7 +236,7 @@ Both examples should generate a database schema similar to what's shown below:
 
 ### Many-to-Many Relationships
 
-Creating a many-to-many relationship is very similar to a one-to-many but has a few key differences. Let's take the previous example and imagine a situation where more than one person can share the ownership of a dog:
+Establishing a many-to-many relationship bears similarities to a one-to-many relationship, yet it introduces a few notable distinctions. Consider the preceding example, and imagine a scenario where multiple individuals could share ownership of a dog:
 
 ```kotlin
 @Entity
@@ -250,7 +249,7 @@ class Person(
         joinColumns = [JoinColumn(name = "owner_id", referencedColumnName = "id")],
         inverseJoinColumns = [JoinColumn(name = "dog_id", referencedColumnName = "id")]
     )
-    val dogs: List<@Valid Dog>,
+    val dogs: List<Dog>,
 
     @Id @GeneratedValue
     val id: Long? = null
@@ -261,23 +260,39 @@ class Dog(
     val name: String,
 
     @ManyToMany(mappedBy = "dogs")
-    val owners: List<Person>, // Assuming we don't want to validate the dog's owners
+    val owners: List<Person>,
 
     @Id @GeneratedValue
     val id: Long? = null
 )
 ```
 
-The key differences here are:
-- Instead of creating a join column, we use `@JoinTable` to generate a table to hold the many-to-many relationship. Note that all of the parameters are optional and using the default values is usually enough.
-- `Person` is the owner of the relationship. We could theoretically omit the list of owners from the `Dog` class if only want a one-way relationship but, in that case, you should use a **one-to-many relationship**.
-- We need to define `@ManyToMany` on both sides but the non-owner side (`Dog` in the example) must specify the property that maps the relationship in the owner class (`Person`).
+The significant differences are as follows:
+- Rather than establishing a join column, the `@JoinTable` annotation generates a table to accommodate the many-to-many relationship. It's noteworthy that all parameters are optional, and employing default values often suffices.
+- `Person` serves as the relationship's owner. If solely desiring a one-way relationship, the list of owners within the `Dog` class could theoretically be omitted; however, in such a case, a **one-to-many** relationship would be more fitting.
+- `@ManyToMany` must be specified on both sides, but the non-owner side (`Dog` in this context) must specify the property mapping the relationship within the owner class (`Person`).
+
+This will generate a database schema corresponding to what's shown below:
+
+![website](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/234b6c89-8058-4dea-a69b-da8e31918977)
 
 ### Relationship Modifiers
 
+There are a few very important modifiers we can add to the relationships that are fundamental to use, manage and display those entities. There are more than what's shown below but there are the most commonly used in our project.
+
 - Fetch Type
 
-ola
+Whenever employing a relationship annotation such as `@OneToOne`, `@OneToMany`, or `@ManyToMany`, you have the option to specify a `fetch` parameter. By default, this parameter is set to `LAZY`, implying that the associated entity in the relationship won't be retrieved automatically when accessing the class containing the annotation. Consequently, these entities won't be serialized, and manual initialization is necessary if you intend to access them within your application (refer to [*Hibernate.initialize()*](https://howtodoinjava.com/hibernate/use-hibernate-initialize-to-initialize-proxycollection/#3-using-hibernate-initialize)).
+
+In scenarios where the default behavior isn't suitable, you can adjust the fetch type to `EAGER`, leading the entities to be automatically included each time you retrieve the parent entity:
+
+```kotlin
+@JoinColumn
+@OneToMany(fetch = FetchType.EAGER)
+val dogs: List<Dog>,
+```
+
+Warning: Exercise caution when configuring the fetch type as `EAGER` on both ends of a bi-directional relationship, as this may result in infinite recursion!
 
 - Cascade Type / On Delete
 
