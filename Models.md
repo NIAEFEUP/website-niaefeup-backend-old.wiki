@@ -171,7 +171,65 @@ This will generate a schema corresponding to what's shown below:
 
 ### One-to-Many Relationships
 
-mostrar one direction e bi-directional
+Defining a one-to-many relationship follows a similar structure as shown in the example above, but it's important to consider whether the relationship should be bi-directional, accessible from both involved entities.
+
+Let's explore how to establish a one-way relationship where an entity requires a collection of other entities. Note that alternative data structures like Set or Map can also be employed for this purpose.
+
+```kotlin
+@Entity
+class Person(
+    val name: String,
+
+    @OneToMany
+    @JoinColumn
+    val dogs: List<@Valid Dog>,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+
+@Entity
+class Dog(
+    val name: String,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+```
+
+Once again, let's break this down:
+- Even though the Dog table will hold the foreign key to its owner, we are creating a one-way relationship and thus do not have access to the owner in the Dog class. For that reason, we can define a `@JoinColumn` on the Person class to achieve the same result.
+- The `@JoinColumn` annotation also offers optional parameters for defining the column name and the referenced ID's name.
+- `@Valid` is used so that a validator checks the entities in the relationship as well, which **does not** happen by default!
+
+For a bi-directional relationship, the approach would be slightly different:
+
+```kotlin
+@Entity
+class Person(
+    val name: String,
+
+    @OneToMany(mappedBy = "owner")
+    val dogs: List<@Valid Dog>,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+
+@Entity
+class Dog(
+    val name: String,
+
+    @JoinColumn
+    @ManyToOne
+    val owner: Person,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+```
+
+In this scenario, the Dog class is annotated with `@ManyToOne` and holds the `@JoinColumn` responsible for establishing the reference to its owner. On the Person side, the property that maps the relationship in the Dog class must be specified.
 
 ### Many-to-Many Relationships
 
