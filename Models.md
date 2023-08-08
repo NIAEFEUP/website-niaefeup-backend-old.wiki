@@ -280,7 +280,7 @@ This will generate a database schema corresponding to what's shown below:
 
 There are a few very important modifiers we can add to the relationships that are fundamental to use, manage and display those entities. There are more than what's shown below but there are the most commonly used in our project.
 
-- Fetch Type
+#### Fetch Type
 
 Whenever employing a relationship annotation such as `@OneToOne`, `@OneToMany`, or `@ManyToMany`, you have the option to specify a `fetch` parameter. By default, this parameter is set to `LAZY`, implying that the associated entity in the relationship won't be retrieved automatically when accessing the class containing the annotation. Consequently, these entities won't be serialized, and manual initialization is necessary if you intend to access them within your application (refer to [*Hibernate.initialize()*](https://howtodoinjava.com/hibernate/use-hibernate-initialize-to-initialize-proxycollection/#3-using-hibernate-initialize)).
 
@@ -294,17 +294,49 @@ val dogs: List<Dog>,
 
 Warning: Exercise caution when configuring the fetch type as `EAGER` on both ends of a bi-directional relationship, as this may result in infinite recursion!
 
-- Cascade Type / On Delete
+#### Cascading Actions
 
-adeus
+Similar to SQL, cascading actions like updates or deletions can significantly simplify business logic in many scenarios.
 
-- Ordering by Column
+Whenever employing a relationship annotation such as `@OneToOne`, `@OneToMany`, or `@ManyToMany`, you have the option to specify a `cascade` parameter with different cascading options. By default, **no cascading options are included**. There are a few options for this but the most important are:
+- `PERSIST`: Creates or updates the associated entities within the entity's table.
+- `REMOVE`: Deletes the entity from its table if it's not part of the relationship's data collection.
+- `ALL`: Applies all cascading types, tightly coupling the relationship (commonly used).
 
-yo
+For instance, to create, update, or delete `Dog` entities whenever the `dogs` list within a `Person` is modified (and persisted in the database), you can incorporate the following code:
 
-- Validating under Relationships
+```kotlin
+@JoinColumn
+@OneToMany(cascade = [CascadeType.ALL])
+val dogs: List<Dog>,
+```
 
-yo
+The `@OnDelete` annotation is also available, but it's often less valuable and can lead to confusion (as seen in [this thread](https://stackoverflow.com/questions/8563592/jpas-cascade-remove-and-hibernates-ondelete-used-together)). Currently, we use this annotation only as a workaround to ensure that a join table is deleted when the non-owner side of a `@ManyToMany` relationship is deleted. However, this seems to be a test-specific issue, and the annotation doesn't serve a purpose in the live application.
+
+#### Ordering by Column
+
+To automatically order a relationship's data collection upon retrieval, you can use the `@OrderBy`annotation within the model. This can be applied to both one-to-many and many-to-many relationships:
+
+```kotlin
+@JoinColumn
+@OneToMany
+@OrderBy("name")
+val dogs: List<Dog>,
+```
+
+Furthermore, `@OrderColumn` preserves the insertion order of a relationship (i.e., the first inserted item remains the first). This can be useful if you wish to provide users control over collection sorting. However, exercise caution when using this, as it necessitates contiguous values and deleting entities can disrupt this feature.
+
+#### Validating under Relationships
+
+By default, when validating an entity, it will not trigger validation for entities contained within its relationships. This behavior might not be suitable for various scenarios, particularly when performing cascading operations. To enable recursive validation of entities, you can apply the `@Valid` annotation. This approach is applicable to all types of relationships:
+
+```kotlin
+@JoinColumn
+@OneToMany
+val dogs: List<@Valid Dog>,
+```
+
+This annotation can also be used outside of the model definition. For instance, it is very useful on the [[Controllers]] to validate user input.
 
 Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-relational-mapping-with-spring-boot-jpa-and-hibernate-18cdfc51b4f0), [Baeldung](https://www.baeldung.com/jackson-bidirectional-relationships-and-infinite-recursion#bd-deserialize), and [Rogue Modron](https://rogue-modron.blogspot.com/2019/03/mappedby-ordercolumn-hibernate.html).
 
