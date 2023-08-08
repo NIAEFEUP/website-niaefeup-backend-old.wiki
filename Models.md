@@ -152,7 +152,6 @@ class Dog(
     val name: String,
 
     @OneToOne(mappedBy = "dog")
-    @JsonIgnore // avoid infinite recursion in serialization
     val owner: Person,
 
     @Id @GeneratedValue
@@ -292,7 +291,7 @@ In scenarios where the default behavior isn't suitable, you can adjust the fetch
 val dogs: List<Dog>,
 ```
 
-Warning: Exercise caution when configuring the fetch type as `EAGER` on both ends of a bi-directional relationship, as this may result in infinite recursion!
+**Warning**: Exercise caution when configuring the fetch type as `EAGER` on both ends of a bi-directional relationship, as this may result in infinite recursion!
 
 #### Cascading Actions
 
@@ -311,7 +310,7 @@ For instance, to create, update, or delete `Dog` entities whenever the `dogs` li
 val dogs: List<Dog>,
 ```
 
-The `@OnDelete` annotation is also available, but it's often less valuable and can lead to confusion (as seen in [this thread](https://stackoverflow.com/questions/8563592/jpas-cascade-remove-and-hibernates-ondelete-used-together)). Currently, we use this annotation only as a workaround to ensure that a join table is deleted when the non-owner side of a `@ManyToMany` relationship is deleted. However, this seems to be a test-specific issue, and the annotation doesn't serve a purpose in the live application.
+The `@OnDelete` annotation is also available, but it's often less valuable and can lead to confusion (as seen in [this thread](https://stackoverflow.com/questions/8563592/jpas-cascade-remove-and-hibernates-ondelete-used-together)). Currently, we use this annotation only as a workaround to ensure that a join table is deleted when the non-owner side of a `@ManyToMany` relationship is deleted (see [#88](https://github.com/NIAEFEUP/website-niaefeup-backend/pull/88/files#r1125768960)). However, this seems to be a test-specific issue, and the annotation doesn't serve a purpose in the live application.
 
 #### Ordering by Column
 
@@ -324,7 +323,7 @@ To automatically order a relationship's data collection upon retrieval, you can 
 val dogs: List<Dog>,
 ```
 
-Furthermore, `@OrderColumn` preserves the insertion order of a relationship (i.e., the first inserted item remains the first). This can be useful if you wish to provide users control over collection sorting. However, exercise caution when using this, as it necessitates contiguous values and deleting entities can disrupt this feature.
+Furthermore, `@OrderColumn` preserves the insertion order of a relationship (i.e., the first inserted item remains the first). This can be useful if you wish to provide users control over collection sorting. However, exercise caution when using this, as it requires contiguous values and deleting entities can disrupt this feature.
 
 #### Validating under Relationships
 
