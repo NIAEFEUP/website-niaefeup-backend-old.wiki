@@ -11,7 +11,6 @@ For development, an H2 database is used and persisted in a file specified in `ap
 - <a href="#relationships">Relationships</a>
 - <a href="#json-management">JSON Management</a>
 - <a href="#advanced-modelling-techniques">Advanced Modelling Techniques</a>
-- <a href="#entity-listeners">Entity Listeners</a>
 
 ## Entities
 
@@ -371,9 +370,11 @@ class Event(
 
 This way, we have our model better organized and the generated database schema will still create the columns `startDate` and `endDate` in the `Event` table. In our project, the embeddable classes are in the `model/embeddable/` package.
 
+Source: [Baeldung - Embeddables](https://www.baeldung.com/jpa-embedded-embeddable)
+
 ### Converters
 
-We also have the option to save a specific field in the database using a different format than what we use in the application. For instance, this could involve converting a custom class into a primitive. This approach lets us create unique data formats without adding complexity to the database. This feature is very important to the implementation of permissions in our project!
+We have the option to save a specific field in the database using a different format than what we use in the application. For instance, this could involve converting a custom class into a primitive. This approach lets us create unique data formats without adding complexity to the database. This feature is very important to the implementation of permissions in our project!
 
 To achieve this, we can create a class that extends Spring JPA's `AttributeConverter` and make use of the `@Converter` and `@Convert` annotations. Let's take a simple example where we convert a person's full name into a single database column:
 
@@ -405,6 +406,34 @@ class PermissionsConverter : AttributeConverter<FullName, String> {
 }
 ```
 
-Sources: [Baeldung - Embeddables](https://www.baeldung.com/jpa-embedded-embeddable) and [Baeldung - Attribute Converters](https://www.baeldung.com/jpa-attribute-converters).
+Source: [Baeldung](https://www.baeldung.com/jpa-attribute-converters).
 
-## Entity Listeners
+### Entity Listeners
+
+You have the ability to define actions that occur during an entity's lifecycle—before it gets created, updated, loaded, or deleted. Achieving this is made possible through annotations like `@PrePersist`, which can be applied directly to the model definition, or by creating a specific entity listener and using the `@EntityListeners(<class of the listener>)` annotation on the entity class itself. A comprehensive understanding of how these features are utilized can be found in [this article](https://www.baeldung.com/jpa-entity-lifecycle-events).
+
+In addition, certain Spring libraries provide listeners that are readily employable. Among these, the `AuditingEntityListener` stands out. This listener enables the utilization of features for auditing creation and updates, such as capturing the time and author of entity creation (`@CreatedDate`, `@LastModifiedDate`, `@CreatedBy`, and `@LastModifiedBy`). To illustrate, consider a `Post` entity that maintains data on its publish date and last update time:
+
+```kotlin
+@Entity
+@EntityListeners(AuditingEntityListener::class)
+class Post(
+    val title: String,
+
+    var body: String,
+
+    @CreatedDate
+    var publishDate: Date? = null,
+
+    @LastModifiedDate
+    @JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+    var lastUpdatedAt: Date? = null,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+)
+```
+
+It's worth noting that the choice between displaying only the date, the timestamp, or both can be made using `@JsonFormat` or by changing the default configuration (the timestamp will always be stored in the database). For a more detailed exploration of this functionality, refer to [this article](https://nutbutterfly.medium.com/spring-boot-jpa-audit-listener-5d872ac8c34).
+
+Sources: [Baeldung](https://www.baeldung.com/jpa-entity-lifecycle-events) and [Natthapon Pinyo](https://nutbutterfly.medium.com/spring-boot-jpa-audit-listener-5d872ac8c34).
