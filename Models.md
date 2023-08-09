@@ -340,37 +340,36 @@ Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-re
 
 ## JSON Management
 
-Just like explained in [Architecture](https://github.com/NIAEFEUP/website-niaefeup-backend/wiki/Architecture#data-transfer-objects-dtos), our API is completely based on JSON which is converted to and from the application's entities with the help of DTOs (note that converting DTOs into entities also uses [Jackson](https://github.com/FasterXML/jackson), so all JSON configurations apply). For this reason, configuring JSON conversions on the entities and their properties is extremely important.
+As outlined in the [Architecture](https://github.com/NIAEFEUP/website-niaefeup-backend/wiki/Architecture#data-transfer-objects-dtos) section, our API relies entirely on JSON for data interchange. This JSON data is seamlessly converted to and from the application's entities through the utilization of Data Transfer Objects (DTOs). It's noteworthy that the conversion of DTOs back into entities also leverages [Jackson](https://github.com/FasterXML/jackson), thereby ensuring that all JSON configurations remain applicable. For this reason, configuring JSON conversions for both entities and their properties is of extreme importance.
 
-There is a big number of JSON configurations we can use, both by setting properties in `application.properties` and by using annotations directly on the model/DTO definition. You can find more about them in [[Configuration]] and [Baeldung](https://www.baeldung.com/jackson-annotations), respectively. In this section, we'll explore the most important and commonly used annotations for managing JSON.
+A big number of JSON configurations are at our disposal, accessible either by configuring properties in the `application.properties` file or by directly applying annotations to the model/DTO definitions. Comprehensive information about these configurations can be found in the [[Configuration]] section and also detailed in the [Baeldung](https://www.baeldung.com/jackson-annotations) article. In this segment, we will delve into the most crucial and commonly utilized annotations that facilitate the effective management of JSON serialization and deserialization.
 
 #### `@JsonProperty`
 
-- Despite the name, the annotation is not mandatory on all fields.
-- If specified, can change the property's name for serialization (reading) and deserialization (writing): `@JsonProperty("name")`.
-- Marks a property as required, by setting the optional parameter `required` to true. This will throw an exception if the property is not present in the JSON or DTO (see [[Error Handling]]): `@JsonProperty(required = true)`
-- Defines the access visibility of the property, by setting the optional parameter `access` to one of these values:
-  - `JsonProperty.Access.WRITE_ONLY`: Reads the property from the user's input but doesn't show it when serialized (e.g. useful for passwords).
-  - `JsonProperty.Access.READ_ONLY`: Shows the property when serialized but doesn't read it from the user's input.
-  - `JsonProperty.Access.READ_WRITE`: The property is visible for writing and reading, independently of configuration.
-  - `JsonProperty.Access.AUTO`: Uses the default configuration.
+- Despite the name, the presence of this annotation is not mandatory for every property.
+- If specified, it serves to alter the property's name during both serialization (read) and deserialization (write) processes. This is achieved by specifying the desired name within the annotation, such as `@JsonProperty("name")`.
+- Marks a property as required, by setting the optional parameter `required` to true. An exception is triggered if the property is absent from the incoming JSON or DTO  (see [[Error Handling]]): `@JsonProperty(required = true)`
+- Defines the access visibility of the property, which is regulated through the optional `access` parameter. It can assume one of the following values:
+  - `JsonProperty.Access.WRITE_ONLY`: The property is extracted from user input but remains hidden during serialization. This proves advantageous for sensitive information like passwords.
+  - `JsonProperty.Access.READ_ONLY`: The property is displayed during serialization but is excluded from user input during deserialization.
+  - `JsonProperty.Access.READ_WRITE`: The property is accessible for both reading and writing, independently of configuration specifics.
+  - `JsonProperty.Access.AUTO`: This setting adopts the default configuration.
 
 #### `@JsonIgnore`
 
 The annotated property is completely ignored, both for writing and reading.
 
-
 #### `@JsonIgnoreProperties`
 
-Similar to `@JsonIgnore` but is applied to the class level and defines a list of properties to be ignored.
+Much like the `@JsonIgnore` annotation, `@JsonIgnoreProperties` operates at the class level and serves the purpose of specifying a collection of properties that should be ignored during serialization and deserialization processes.
 
 #### `@JsonFormat`
 
-- Configures how to annotated property is to be serialized, usually used for dates or timestamps.
-- The `pattern` parameter defines the format (e.g. `pattern = "dd-MM-yyyy HH:mm:ss"`).
+- Configures how the annotated property is serialized, typically utilized for dates or timestamps.
+- The `pattern` parameter plays a key role, dictating the desired format for serialization. For instance, you can use `pattern = "dd-MM-yyyy HH:mm:ss"`) to return a timestamp.
 - The `shape` parameter defines the serialized JSON type (e.g. shape = Shape.STRING).
 - The `timezone` and `locale` parameters help define time zones and region formats.
-- Read more about `@JsonFormat` [here](https://www.baeldung.com/jackson-jsonformat).
+- For further insights into the functionality, refer to [this article](https://www.baeldung.com/jackson-jsonformat).
 
 #### `@JsonAlias`
 
@@ -383,7 +382,7 @@ val publishDate: Date,
 
 #### `@JsonUnwrapped`
 
-Defines properties that should be unwrapped/flattened when serialized or deserialized. For example, the following class's JSON has all of the account's properties at the root level:
+Defines properties that should be unwrapped/flattened when serialized or deserialized. This is particularly useful when you want to show the properties of a class at the root level of the resulting JSON structure.
 
 ```kotlin
 data class GenerationUserDto(
@@ -395,9 +394,9 @@ data class GenerationUserDto(
 
 #### `@JsonManagedReference` and `@JsonBackReference`
 
-These annotations can handle parent/child relationships directly on serialization or deserialization. `@JsonManagedReference` should be used in the parent class and `@JsonBackReference` in the child class.
+These annotations offer a solution for managing parent/child relationships directly during serialization and deserialization processes. When dealing with such relationships, you can utilize `@JsonManagedReference` in the parent class and `@JsonBackReference` in the child class.
 
-For example, we use this feature to set relationships when creating generations and roles (simplified code):
+For instance, let's consider their application in a simplified scenario involving the creation of generations and roles:
 
 ```kotlin
 @Entity
@@ -426,15 +425,15 @@ class Role(
 }
 ```
 
-Please note that these annotations cannot be used in the constructor (check https://github.com/FasterXML/jackson-module-kotlin/issues/294)! Additionally, `lateinit` is used in the child to avoid creating nullable properties.
+It's important to note that these annotations cannot be directly used within constructors. You can refer to [this issue](https://github.com/FasterXML/jackson-module-kotlin/issues/294) for further information on this limitation. Additionally, the `lateinit` modifier is employed in the child class (`Role`) to avoid creating nullable properties.
 
 ### Polymorphic Type Handling
 
-By default, polymorphic types (classes extending the one specified in the field) will be serialized with the property name and **all** of the subclass's fields. This is fine for most cases but it's possible to alter this behavior and include type information:
+By default, when dealing with polymorphic types (classes that extend a specified base class), the serialization process includes the property name and all fields of the subclass. While this behavior is suitable for most scenarios, there is the option to modify it and incorporate type information:
 
-- `@JsonTypeInfo` – Indicates details of what type information to include in serialization. It's usually used to include the type name (`JsonTypeInfo.Id.NAME`).
-- `@JsonSubTypes` – indicates sub-types of the annotated property type.
-- `@JsonTypeName` – defines a type name to use for annotated class.
+- `@JsonTypeInfo` – This annotation specifies the type information to be included in serialization. Typically, it's used to include the type name (`JsonTypeInfo.Id.NAME`).
+- `@JsonSubTypes` – Used to indicate the subtypes of the annotated property type.
+- `@JsonTypeName` – This annotation assigns a type name to the annotated class.
 
 ```kotlin
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = As.PROPERTY, property = "type")
@@ -453,7 +452,7 @@ class Cat(name: String, val lives: Int = 7) : Animal(name)
 data class Zoo(val animal: Animal)
 ```
 
-When we serialize the `Zoo` class we'll get something like this:
+When serializing the Zoo class, the output could look like this:
 
 ```
 {
@@ -465,7 +464,7 @@ When we serialize the `Zoo` class we'll get something like this:
 }
 ```
 
-We could also de-serialize using something like this:
+Similarly, you could perform deserialization using input similar to this:
 
 ```
 {
@@ -478,7 +477,7 @@ We could also de-serialize using something like this:
 
 ### Custom JSON Annotations
 
-It is possible to combine existing JSON annotations into a custom one, which is useful if you find yourself re-using the same annotations together many times. To do so, create an annotation class with `@JacksonAnnotationsInside` included:
+It's feasible to create custom JSON annotations by combining existing ones, particularly when you find yourself repeatedly using the same set of annotations together. To achieve this, you can define an annotation class that includes `@JacksonAnnotationsInside`:
 
 ```kotlin
 @Target(AnnotationTarget.FIELD)
