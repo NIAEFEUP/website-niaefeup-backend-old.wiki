@@ -430,7 +430,9 @@ Please note that these annotations cannot be used in the constructor (check http
 
 ### Polymorphic Type Handling
 
-ola mano ta tudo?
+By default, polymorphic types (classes extending the one specified in the field) will be serialized with the property name and **all** of the subclass's fields. This is fine for most cases but it's possible to alter this behaviour and include type information:
+
+
 
 ### Custom JSON Annotations
 
