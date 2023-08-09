@@ -47,7 +47,7 @@ For more information about the model, refer to the [[Models]] wiki page.
 
 A DTO is just a simple data object/class used to carry data between different layers of our application. They are essential for the following reasons:
 - They translate the user's input (JSON) into a usable Kotlin class without converting it directly to entities. That would be problematic because the entities usually contain fields we **do not** want the user to control (e.g. passwords and timestamps).
-- ~~They translate the entities back to user responses (JSON).~~ We violate this process by instead using the `@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)` annotation directly in the entity model. This way, we simplify the process and still have a way of hiding unwanted fields from the users.
+- ~~They translate the entities back to user responses (JSON).~~ We violate this process by instead using the `@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)` annotation directly in the entity model when needed. This way, we simplify the process and still have a way of hiding unwanted fields from the users.
 
 DTOs create a small overhead when developing new functionalities but help maintain API consistency and avoid security concerns.
 
