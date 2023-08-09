@@ -430,11 +430,66 @@ Please note that these annotations cannot be used in the constructor (check http
 
 ### Polymorphic Type Handling
 
-By default, polymorphic types (classes extending the one specified in the field) will be serialized with the property name and **all** of the subclass's fields. This is fine for most cases but it's possible to alter this behaviour and include type information:
+By default, polymorphic types (classes extending the one specified in the field) will be serialized with the property name and **all** of the subclass's fields. This is fine for most cases but it's possible to alter this behavior and include type information:
 
+- `@JsonTypeInfo` – Indicates details of what type information to include in serialization. It's usually used to include the type name (`JsonTypeInfo.Id.NAME`).
+- `@JsonSubTypes` – indicates sub-types of the annotated property type.
+- `@JsonTypeName` – defines a type name to use for annotated class.
 
+```kotlin
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = As.PROPERTY, property = "type")
+@JsonSubTypes(
+    JsonSubTypes.Type(value = Dog::class, name = "dog"),
+    JsonSubTypes.Type(value = Cat::class, name = "cat")
+)
+open class Animal(val name: String)
+
+@JsonTypeName("dog")
+class Dog(name: String, val barkVolume: Float = 0.0f) : Animal(name)
+
+@JsonTypeName("cat")
+class Cat(name: String, val lives: Int = 7) : Animal(name)
+
+data class Zoo(val animal: Animal)
+```
+
+When we serialize the `Zoo` class we'll get something like this:
+
+```
+{
+    "animal": {
+        "type": "dog",
+        "name": "Bobby",
+        "barkVolume": 0
+    }
+}
+```
+
+We could also de-serialize using something like this:
+
+```
+{
+    "animal": {
+        "type": "cat",
+        "name": "Meowi"
+    }
+}
+```
 
 ### Custom JSON Annotations
+
+It is possible to combine existing JSON annotations into a custom one, which is useful if you find yourself re-using the same annotations together many times. To do so, create an annotation class with `@JacksonAnnotationsInside` included:
+
+```kotlin
+@Target(AnnotationTarget.FIELD)
+@Retention(AnnotationRetention.RUNTIME)
+@JacksonAnnotationsInside
+@JsonProperty(required = true)
+@JsonFormat(pattern = "dd-MM-yyyy HH:mm:ss")
+annotation class JsonRequiredTimestamp
+```
+
+Source: [Baeldung](https://www.baeldung.com/jackson-annotations#bd-jackson-polymorphic-type-handling-annotations)
 
 ## Advanced Modelling Techniques
 
