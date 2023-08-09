@@ -428,6 +428,12 @@ class Role(
 
 Please note that these annotations cannot be used in the constructor (check https://github.com/FasterXML/jackson-module-kotlin/issues/294)! Additionally, `lateinit` is used in the child to avoid creating nullable properties.
 
+### Polymorphic Type Handling
+
+ola mano ta tudo?
+
+### Custom JSON Annotations
+
 ## Advanced Modelling Techniques
 
 ### Embeddables
