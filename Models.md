@@ -10,8 +10,8 @@ For development, an H2 database is used and persisted in a file specified in `ap
 - <a href="#validation">Validation</a>
 - <a href="#relationships">Relationships</a>
 - <a href="#json-management">JSON Management</a>
-- <a href="#embeddables-and-converters">Embeddables and Converters</a>
-- <a href="#embeddables-and-converters">Entity Listeners</a>
+- <a href="#advanced-modelling-techniques">Advanced Modelling Techniques</a>
+- <a href="#entity-listeners">Entity Listeners</a>
 
 ## Entities
 
@@ -341,6 +341,70 @@ Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-re
 
 ## JSON Management
 
-## Embeddables and Converters
+## Advanced Modelling Techniques
+
+### Embeddables
+
+For organizational purposes, there are instances where it's advantageous to assemble a particular collection of fields into a class, all without the need to produce extra database tables. Achieving this entails employing a pair of annotations: `@Embeddable` and `@Embedded`.
+
+To illustrate, let's consider the scenario where various entities might use a date interval:
+
+```kotlin
+@Embeddable
+class DateInterval(
+    val startDate: Date,
+    val endDate: Date? = null
+)
+
+@Entity
+class Event(
+    val title: String,
+
+    @Embedded
+    val dateInterval: DateInterval,
+
+    @Id
+    @GeneratedValue
+    val id: Long? = null
+)
+```
+
+This way, we have our model better organized and the generated database schema will still create the columns `startDate` and `endDate` in the `Event` table. In our project, the embeddable classes are in the `model/embeddable/` package.
+
+### Converters
+
+We also have the option to save a specific field in the database using a different format than what we use in the application. For instance, this could involve converting a custom class into a primitive. This approach lets us create unique data formats without adding complexity to the database. This feature is very important to the implementation of permissions in our project!
+
+To achieve this, we can create a class that extends Spring JPA's `AttributeConverter` and make use of the `@Converter` and `@Convert` annotations. Let's take a simple example where we convert a person's full name into a single database column:
+
+```kotlin
+data class FullName(
+    val name: String,
+    val surname: String
+)
+
+@Entity
+class Person(
+    @field:Convert(converter = PermissionsConverter::class)
+    val name: FullName,
+
+    @Id
+    @GeneratedValue
+    val id: Long? = null
+)
+
+@Converter
+class PermissionsConverter : AttributeConverter<FullName, String> {
+    override fun convertToDatabaseColumn(attribute: FullName): String {
+        return "${attribute.name} ${attribute.surname}"
+    }
+    override fun convertToEntityAttribute(dbData: String): FullName {
+        val (name, surname) = dbData.split(" ")
+        return FullName(name, surname)
+    }
+}
+```
+
+Sources: [Baeldung - Embeddables](https://www.baeldung.com/jpa-embedded-embeddable) and [Baeldung - Attribute Converters](https://www.baeldung.com/jpa-attribute-converters).
 
 ## Entity Listeners
