@@ -340,6 +340,94 @@ Sources: [Salitha Chathuranga](https://salithachathuranga94.medium.com/object-re
 
 ## JSON Management
 
+Just like explained in [Architecture](https://github.com/NIAEFEUP/website-niaefeup-backend/wiki/Architecture#data-transfer-objects-dtos), our API is completely based on JSON which is converted to and from the application's entities with the help of DTOs (note that converting DTOs into entities also uses [Jackson](https://github.com/FasterXML/jackson), so all JSON configurations apply). For this reason, configuring JSON conversions on the entities and their properties is extremely important.
+
+There is a big number of JSON configurations we can use, both by setting properties in `application.properties` and by using annotations directly on the model/DTO definition. You can find more about them in [[Configuration]] and [Baeldung](https://www.baeldung.com/jackson-annotations), respectively. In this section, we'll explore the most important and commonly used annotations for managing JSON.
+
+#### `@JsonProperty`
+
+- Despite the name, the annotation is not mandatory on all fields.
+- If specified, can change the property's name for serialization (reading) and deserialization (writing): `@JsonProperty("name")`.
+- Marks a property as required, by setting the optional parameter `required` to true. This will throw an exception if the property is not present in the JSON or DTO (see [[Error Handling]]): `@JsonProperty(required = true)`
+- Defines the access visibility of the property, by setting the optional parameter `access` to one of these values:
+  - `JsonProperty.Access.WRITE_ONLY`: Reads the property from the user's input but doesn't show it when serialized (e.g. useful for passwords).
+  - `JsonProperty.Access.READ_ONLY`: Shows the property when serialized but doesn't read it from the user's input.
+  - `JsonProperty.Access.READ_WRITE`: The property is visible for writing and reading, independently of configuration.
+  - `JsonProperty.Access.AUTO`: Uses the default configuration.
+
+#### `@JsonIgnore`
+
+The annotated property is completely ignored, both for writing and reading.
+
+
+#### `@JsonIgnoreProperties`
+
+Similar to `@JsonIgnore` but is applied to the class level and defines a list of properties to be ignored.
+
+#### `@JsonFormat`
+
+- Configures how to annotated property is to be serialized, usually used for dates or timestamps.
+- The `pattern` parameter defines the format (e.g. `pattern = "dd-MM-yyyy HH:mm:ss"`).
+- The `shape` parameter defines the serialized JSON type (e.g. shape = Shape.STRING).
+- The `timezone` and `locale` parameters help define time zones and region formats.
+- Read more about `@JsonFormat` [here](https://www.baeldung.com/jackson-jsonformat).
+
+#### `@JsonAlias`
+
+Defines one or more alternative names for a property during deserialization (input -> entity), for example:
+
+```kotlin
+@JsonAlias("publish_date", "createdAt")
+val publishDate: Date,
+```
+
+#### `@JsonUnwrapped`
+
+Defines properties that should be unwrapped/flattened when serialized or deserialized. For example, the following class's JSON has all of the account's properties at the root level:
+
+```kotlin
+data class GenerationUserDto(
+    @JsonUnwrapped
+    val account: Account,
+    val roles: List<String>
+)
+```
+
+#### `@JsonManagedReference` and `@JsonBackReference`
+
+These annotations can handle parent/child relationships directly on serialization or deserialization. `@JsonManagedReference` should be used in the parent class and `@JsonBackReference` in the child class.
+
+For example, we use this feature to set relationships when creating generations and roles (simplified code):
+
+```kotlin
+@Entity
+class Generation(
+    var schoolYear: String,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+) {
+    @OneToMany(cascade = [CascadeType.ALL], fetch = FetchType.EAGER, mappedBy = "generation")
+    @JsonManagedReference
+    val roles: MutableList<@Valid Role> = mutableListOf()
+}
+
+@Entity
+class Role(
+    var name: String,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+) {
+    @JoinColumn
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
+    lateinit var generation: Generation
+}
+```
+
+Please note that these annotations cannot be used in the constructor (check https://github.com/FasterXML/jackson-module-kotlin/issues/294)! Additionally, `lateinit` is used in the child to avoid creating nullable properties.
+
 ## Advanced Modelling Techniques
 
 ### Embeddables
