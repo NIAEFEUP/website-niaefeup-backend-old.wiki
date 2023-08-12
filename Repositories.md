@@ -13,12 +13,12 @@ To establish a repository that is readily usable, you can effortlessly define an
 
 Nevertheless, there are different types of repositories and it's crucial to comprehend the main distinctions prior to their utilization:
 
-- **Repository:** Principally operates as a marker interface, aiding in the identification of interfaces that extend it. It is rarely used unless customizations are being implemented, as it lacks useful methods.
-- **CrudRepository:** Offers CRUD operations for the specified entity, including reading, creation, updating, and deletion. This interface is the most commonly used.
-- **PagingAndSortingRepository**: Extends Repository and provides extra methods to handle pagination and sorting mechanisms. It's often combined with CrudRepository to include CRUD methods.
-- **ListCrudRepository/ListPagingAndSortingRepository:** Equal to their non-list counterparts, but return a `List` instead of an `Iterable` whenever applicable.
-- **CoroutineCrudRepository/CoroutineSortingRepository:** Equal to their non-coroutine counterparts, but using Kotlin Coroutines.
-- **JpaRepository:** An extension of ListCrudRepository, JpaRepository is a specialized `JPA` implementation of repositories. It essentially inherits the features of ListCrudRepository while incorporating additional functionalities, like methods for flushing pending alterations to the database. It is advisable to utilize the more generalized interfaces unless specific requirements necessitate the use of JpaRepository.
+- `Repository`: Principally operates as a marker interface, aiding in the identification of interfaces that extend it. It is rarely used unless customizations are being implemented, as it lacks useful methods.
+- `CrudRepository`: Offers CRUD operations for the specified entity, including reading, creation, updating, and deletion. This interface is the most commonly used.
+- `PagingAndSortingRepository`: Extends Repository and provides extra methods to handle pagination and sorting mechanisms. It's often combined with CrudRepository to include CRUD methods.
+- `ListCrudRepository/ListPagingAndSortingRepository`: Equal to their non-list counterparts, but return a `List` instead of an `Iterable` whenever applicable.
+- `CoroutineCrudRepository/CoroutineSortingRepository`: Equal to their non-coroutine counterparts, but using Kotlin Coroutines.
+- `JpaRepository`: An extension of ListCrudRepository, JpaRepository is a specialized `JPA` implementation of repositories. It essentially inherits the features of ListCrudRepository while incorporating additional functionalities, like methods for flushing pending alterations to the database. It is advisable to utilize the more generalized interfaces unless specific requirements necessitate the use of JpaRepository.
 
 If you ever need to create your own abstraction for repositories, you can create an interface with the `@NoRepositoryBean` to prevent Spring from initializing it.
 
