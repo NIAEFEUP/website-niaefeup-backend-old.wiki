@@ -10,7 +10,7 @@
 - [[Configuration]]
 - [[Models]]
 - [[Repositories]]
-- [[Controllers (routes, services and DTOs)]]
+- [[Services and Controllers]]
 - [[Error Handling]]
 
 **Implementation Details**
