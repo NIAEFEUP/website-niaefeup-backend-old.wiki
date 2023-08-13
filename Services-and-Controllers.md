@@ -4,7 +4,7 @@ intro
 
 - <a href="#services">Services</a>
 - <a href="#controllers">Controllers</a>
-- <a href="#data-transfer-objects">DTOs</a>
+- <a href="#data-transfer-objects-dtos">DTOs</a>
 
 ## Services
 
