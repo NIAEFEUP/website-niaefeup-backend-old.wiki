@@ -19,7 +19,7 @@ This is the uppermost layer of a web application and defines all routes/endpoint
 
 The web layer also assumes responsibility for handling exceptions that may occur in any layer of the program. It transforms these exceptions into informative error messages that are returned to the users. This is implemented in the `ErrorController` class. As the entry point of the application, this layer is crucial for authentication and serves as the initial line of defense against unauthorized users.
 
-For more information about the web layer, refer to the [[Controllers]] wiki page.
+For more information about the web layer, refer to the [[Services and Controllers]] wiki page.
 
 #### Services
 
@@ -27,7 +27,7 @@ Below the web layer, we have the services layer, which is utilized by controller
 
 In theory, it is possible to omit the services layer by directly implementing all its methods within the controllers. However, such an approach would strongly violate the principle of [Separation of Concerns](https://en.wikipedia.org/wiki/Separation_of_concerns) and would make it exceedingly challenging to avoid code duplication.
 
-For more information about the service layer, refer to the [[Controllers]] wiki page.
+For more information about the service layer, refer to the [[Services and Controllers]] wiki page.
 
 #### Repositories
 
@@ -58,7 +58,7 @@ For more information about the DTOs, refer to the [[Models]] wiki page.
 - `src/main`
   - `backend/` - Contains all the source code (excluding tests and resources)
     - `config/` - Configuration classes used at boot (more in [[Configuration]])
-    - `controller/` - Methods that register endpoints for the app (more in [[Controllers]])
+    - `controller/` - Methods that register endpoints for the app (more in [[Services and Controllers]])
     - `model/` - Database entity models (Spring Data JPA entities, more in [[Models]])
     - `dto/` - Data Transfer Objects for creating and modifying entities
     - `repository/` - Data access layer methods (Spring Data repositories, more in [[Repositories]])
