@@ -32,6 +32,39 @@ Sources: [Spring Docs](https://docs.spring.io/spring-data/jpa/docs/current/refer
 
 ## Defining Queries
 
+The default repositories come with handy methods, but they might not cover all the queries we need. In Spring, we can easily define most queries by just creating a method in an interface following a specific pattern. Spring takes care of parsing the method name and generating the correct query! You can find the potential queries and their formats [in the documentation](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/#repositories.query-methods.details), but here are a few examples.
 
+Additionally, you can craft custom queries in a SQL-like language called JPQL using the [@Query](https://www.baeldung.com/spring-data-jpa-query) annotation. There's even an optional parameter `nativeQuery` to construct raw SQL queries.
+
+```kotlin
+@Repository
+interface GenerationRepository : CrudRepository<Generation, Long> {
+    // Returns null if not found
+    fun findBySchoolYear(schoolYear: String): Generation?
+
+    // Orders generations and retrieves the first one
+    fun findFirstByOrderBySchoolYearDesc(): Generation?
+
+    @Query("SELECT schoolYear FROM Generation ORDER BY schoolYear DESC")
+    fun findAllSchoolYearOrdered(): List<String>
+}
+```
+
+```kotlin
+@Repository
+interface AccountRepository : PagingAndSortingRepository<Account, Long>, CrudRepository<Account, Long> {
+    // Search for both name and email
+    fun findByNameAndEmail(name: String, email: String): List<Account>
+
+    // Search for either name or email
+    fun findDistinctByNameOrEmail(name: String, email: String): List<Account>
+
+    // Case insensitive query
+    fun findByNameIgnoreCase(name: String): List<Account>
+
+    // Using pagination
+    fun findByName(name: String, pageable: Pageable): Page<Account>
+}
+```
 
 Source: [Spring Docs](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/#repositories)
