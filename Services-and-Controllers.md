@@ -51,6 +51,25 @@ To grasp the `createAccount()` method better, please read the section about <a h
 
 ## Controllers
 
+The web layers define all routes/endpoints exposed in the API by using controllers. The function associated with each route usually only calls a few of the services' methods.
+
+The web layer also assumes responsibility for handling exceptions that may occur in any layer of the program. It transforms these exceptions into informative error messages that are returned to the users. This is implemented in the `ErrorController` class. As the entry point of the application, this layer is crucial for authentication and serves as the initial line of defense against unauthorized users. For more information about this, refer to [[Error Handling]].
+
+In order to use a controller, you need to create a class with the `@RestController` annotation. This will add the `@Controller`, which marks the class as a Spring component, and `@ResponseBody`, which indicates the methods' return values of the class should be bound to the web response body.
+
+Optionally, you may want to use `@RequestMapping` to specify a route prefix for the whole class (for example, an account controller would hold all endpoints starting with `ni.fe.up.pt/accounts`). If you need to use validation annotations in the controller, you **MUST** annotate the class with `@Validated`, otherwise the validations **will not function**.
+
+### Request Mapping
+
+To create HTTP endpoints, you need to create a function inside your controller with one of the following annotations:
+- `@GetMapping`
+- `@GetMapping`
+
+
+### Parameters???
+
+### URI Patterns
+
 ## Data Transfer Objects (DTOs)
 
-Source: [Youtube playlist that introduces Spring Boot w/ Kotlin in a very practical way](https://www.youtube.com/watch?v=TJcshrJOnsE&list=PL6gx4Cwl9DGDPsneZWaOFg0H2wsundyGr)
+Source: [Spring Docs](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html) and [Youtube playlist that introduces Spring Boot w/ Kotlin in a very practical way](https://www.youtube.com/watch?v=TJcshrJOnsE&list=PL6gx4Cwl9DGDPsneZWaOFg0H2wsundyGr)
