@@ -59,6 +59,31 @@ To set up a controller, you'll need to create a class and apply the `@RestContro
 
 Optionally, you can also use `@RequestMapping` to set a common route prefix for the whole class. For instance, an account controller might cover all endpoints that begin with `<URL>/accounts`. If you intend to employ validation tags within the controller, it's essential to mark the class with `@Validated`, or else the validations won't work.
 
+Finally, here's an example controller:
+```kotlin
+@RestController
+@RequestMapping("/accounts")
+@Validated
+class AccountController(private val service: AccountService) {
+    @GetMapping
+    fun getAllAccounts() = service.getAllAccounts()
+
+    @GetMapping("/{id}")
+    fun getAccountById(@PathVariable id: Long) = service.getAccountById(id)
+
+    @PostMapping("/new", consumes = ["multipart/form-data"])
+    fun createAccount(
+        @RequestPart account: CreateAccountDto,
+        @RequestParam
+        @ValidImage
+        photo: MultipartFile?
+    ): Account {
+        account.photoFile = photo
+        return service.createAccount(account)
+    }
+}
+```
+
 ### Request Mapping
 
 To create request access points, define a function within your controller and employ one of these annotations, each associated with standard HTTP methods:
