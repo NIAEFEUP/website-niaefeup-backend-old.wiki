@@ -51,7 +51,7 @@ A DTO is just a simple data object/class used to carry data between different la
 
 DTOs create a small overhead when developing new functionalities but help maintain API consistency and avoid security concerns.
 
-For more information about the DTOs, refer to the [[Models]] wiki page.
+For more information about the DTOs, refer to the [[Services and Controllers]] wiki page.
 
 ## Project Structure
 
