@@ -55,18 +55,35 @@ The web layers define all routes/endpoints exposed in the API by using controlle
 
 The web layer also assumes responsibility for handling exceptions that may occur in any layer of the program. It transforms these exceptions into informative error messages that are returned to the users. This is implemented in the `ErrorController` class. As the entry point of the application, this layer is crucial for authentication and serves as the initial line of defense against unauthorized users. For more information about this, refer to [[Error Handling]].
 
-In order to use a controller, you need to create a class with the `@RestController` annotation. This will add the `@Controller`, which marks the class as a Spring component, and `@ResponseBody`, which indicates the methods' return values of the class should be bound to the web response body.
+To set up a controller, you'll need to create a class and apply the `@RestController` tag. This automatically includes the `@Controller` annotation, signaling that the class is a Spring component, and `@ResponseBody`, which tells the methods that their return values should be bound to the web response body.
 
-Optionally, you may want to use `@RequestMapping` to specify a route prefix for the whole class (for example, an account controller would hold all endpoints starting with `ni.fe.up.pt/accounts`). If you need to use validation annotations in the controller, you **MUST** annotate the class with `@Validated`, otherwise the validations **will not function**.
+Optionally, you can also use `@RequestMapping` to set a common route prefix for the whole class. For instance, an account controller might cover all endpoints that begin with `<URL>/accounts`. If you intend to employ validation tags within the controller, it's essential to mark the class with `@Validated`, or else the validations won't work.
 
 ### Request Mapping
 
-To create HTTP endpoints, you need to create a function inside your controller with one of the following annotations:
+To create request access points, define a function within your controller and employ one of these annotations, each associated with standard HTTP methods:
 - `@GetMapping`
-- `@GetMapping`
+- `@PostMapping`
+- `@PutMapping`
+- `@DeleteMapping`
+- `@PatchMapping`
 
+All these annotations require at least one parameter to define the request path. This is added to the API's URL and to the path specified in the controller's `@RequestMapping`. Additional optional parameters include:
+- `consumes`: Changes the expected media type from JSON (default) to a different format, especially handy for multipart form data.
+- `produces`: Alters the media type returned from JSON (default) to another format.
+- `params`: Specifies request parameters, although other annotations are usually more intuitive for this purpose.
+- `headers`: Similar to params, but pertains to request headers.
 
-### Parameters???
+### Request Parameters
+
+There are many useful annotations that can be applied to method arguments for defining the request parameters and similar variables:
+- `@PathVariable`: Retrieves a value defined directly in the URI (e.g. `/accounts/{id}`).
+- `@RequestParam`: Retrieves a value from the request's query parameters or form data, replacing the `params` parameter of mapping annotations.
+- `@RequestHeader`: Retrieves a value from the request's headers, replacing the `headers` parameter of mapping annotations.
+- `@RequestPart`: Retrieves a value from a segment of a multipart form data request.
+- `@RequestBody`: Retrieves the whole request body to a variable (triggers an error if the format is incorrect).
+- `@CookieValue`: Retrieves a value from the request's cookies.
+- `@Valid`: Validates the parameter by using the validation annotations found in its class definition (the controller must be annotated with `@Validated`).
 
 ### URI Patterns
 
