@@ -160,7 +160,7 @@ The `EntityDto` class takes an entity type and provides methods to automatically
 
 The logic of typical use for the entity DTO follows the steps below:
 
-1. The entity class is inferred in the constructor.
+1. #### The entity class is inferred in the constructor.
 
 Optionally, you can provide the entity class in the DTO's constructor. However, this is usually not necessary since the `getTypeConversionClassWithCache` method retrieves it from the type used for the generic. To avoid reflection each time the DTO is used, the type is cached in the `typeArgumentCache` HashMap of the `DtoReflectionUtils` static object.
 
@@ -170,7 +170,7 @@ constructor(conversionClass: KClass<T>?) {
 }
 ```
 
-2. Convert the value
+2. #### Convert the value
 
 The DTO is converted into a new entity, by using the `ObjectMapper` class and its methods `convertValue` and `updateValue`, to create and update entities, respectively.
 
@@ -186,7 +186,7 @@ fun update(entity: T): T {
 }
 ```
 
-3. Validate the entity
+3. #### Validate the entity
 
 The DTO used a pre-configured `Validator` to check for validation errors. If there is any, a `ConstraintViolationException` is thrown with a list of violations. Otherwise, the entity is returned.
 
