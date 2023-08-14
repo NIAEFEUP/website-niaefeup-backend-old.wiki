@@ -152,17 +152,17 @@ class CreateAccountDto(
 ) : EntityDto<Account>()
 ```
 
-As you can see, the `CreateAccountDto` class extends another called `EntityDto`. We do this to simplify the use of DTOs that directly map an entity, which is most of them, and avoid other cumbersome methods like the [manual mappers](https://medium.com/@luisfernandosalasg/efficient-data-transfer-in-rest-apis-a-deep-dive-into-the-dto-pattern-with-spring-boot-and-mysql-df2bdf1ece74).
+The `CreateAccountDto`class, as observed, extends another class named `EntityDto`. This extension is performed to simplify the utilization of DTOs that directly mirror entities, a common scenario for most DTOs. This approach helps circumvent the need for more cumbersome techniques such as [manual mappers](https://medium.com/@luisfernandosalasg/efficient-data-transfer-in-rest-apis-a-deep-dive-into-the-dto-pattern-with-spring-boot-and-mysql-df2bdf1ece74).
 
-The `EntityDto` class takes an entity type and provides methods to automatically create or update the specified entity based on the properties of the DTO! There might be libraries to do this kind of task but the team decided to implement this logic independently since it's not too complicated and avoids adding unnecessary dependencies. Below, you can find details about the implementation of this class.
+The `EntityDto` class is designed to work with a specific entity type. It provides methods that facilitate the automated creation or update of the designated entity, using the attributes present within the DTO. While there might exist libraries designed for similar tasks, the team chose to independently implement this logic. This decision is rooted in the fact that the task is not overly complex and adopting this approach ensures a streamlined solution and helps in avoiding unnecessary dependencies. Further insight into the implementation of this class is provided below.
 
 ### Implementation of `EntityDto`
 
-The logic of typical use for the entity DTO follows the steps below:
+The typical workflow for utilizing the entity DTO involves the following steps:
 
 1. #### The entity class is inferred in the constructor.
 
-Optionally, you can provide the entity class in the DTO's constructor. However, this is usually not necessary since the `getTypeConversionClassWithCache` method retrieves it from the type used for the generic. To avoid reflection each time the DTO is used, the type is cached in the `typeArgumentCache` HashMap of the `DtoReflectionUtils` static object.
+Optionally, you can supply the entity class within the constructor of the DTO. However, this is often unnecessary due to the functionality of the `getTypeConversionClassWithCache` method. This method, accessed from the generic type, retrieves the entity class. To optimize performance and minimize reflection usage, the type is cached within the `typeArgumentCache` HashMap of the static `DtoReflectionUtils` object.
 
 ```kotlin
 constructor(conversionClass: KClass<T>?) {
@@ -172,7 +172,7 @@ constructor(conversionClass: KClass<T>?) {
 
 2. #### Convert the value
 
-The DTO is converted into a new entity, by using the `ObjectMapper` class and its methods `convertValue` and `updateValue`, to create and update entities, respectively.
+The DTO undergoes conversion to a new entity through the utilization of the `ObjectMapper` class. This process employs the `convertValue` and `updateValue` methods, which respectively facilitate entity creation and update.
 
 ```kotlin
 fun create(): T {
@@ -188,7 +188,7 @@ fun update(entity: T): T {
 
 3. #### Validate the entity
 
-The DTO used a pre-configured `Validator` to check for validation errors. If there is any, a `ConstraintViolationException` is thrown with a list of violations. Otherwise, the entity is returned.
+Validation of the entity is carried out using a pre-configured `Validator`. This validator is responsible for identifying validation errors within the DTO. If any violations are detected, a `ConstraintViolationException` is raised, providing a collection of violations. Conversely, if no issues are found, the entity is returned.
 
 ```kotlin
 private fun ensureValid(entity: T): T {
