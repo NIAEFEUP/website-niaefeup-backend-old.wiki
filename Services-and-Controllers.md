@@ -131,4 +131,75 @@ Source: [Spring Docs](https://docs.spring.io/spring-framework/reference/web/webm
 
 ## Data Transfer Objects (DTOs)
 
+A DTO is just a simple data object/class used to carry data between different layers of our application. They are essential for the following reasons:
+- They translate the user's input (JSON) into a usable Kotlin class without converting it directly to entities. That would be problematic because the entities usually contain fields we do not want the user to control (e.g. passwords and timestamps).
+- ~~They translate the entities back to user responses (JSON).~~ We violate this process by instead using the `@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)` annotation directly in the entity model when needed. This way, we simplify the process and still have a way of hiding unwanted fields from the users. There are still some cases when response DTOs (different formats, combination of entities, etc.) need to be created but this already eases the process.
+
+DTOs create a small overhead when developing new functionalities but help maintain API consistency and avoid security concerns. Here's an example DTO used to map the user's input and create an Account entity:
+
+```kotlin
+class CreateAccountDto(
+    val email: String,
+    val password: String,
+    val name: String,
+    val bio: String?,
+    val birthDate: Date?,
+    @JsonIgnore
+    var photoFile: MultipartFile?,
+    val linkedin: String?,
+    val github: String?,
+    val websites: List<CustomWebsiteDto>?
+) : EntityDto<Account>()
+```
+
+As you can see, the `CreateAccountDto` class extends another called `EntityDto`. We do this to simplify the use of DTOs that directly map an entity, which is most of them, and avoid other cumbersome methods like the [manual mappers](https://medium.com/@luisfernandosalasg/efficient-data-transfer-in-rest-apis-a-deep-dive-into-the-dto-pattern-with-spring-boot-and-mysql-df2bdf1ece74).
+
+The `EntityDto` class takes an entity type and provides methods to automatically create or update the specified entity based on the properties of the DTO! There might be libraries to do this kind of task but the team decided to implement this logic independently since it's not too complicated and avoids adding unnecessary dependencies. Below, you can find details about the implementation of this class.
+
+### Implementation of `EntityDto`
+
+The logic of typical use for the entity DTO follows the steps below:
+
+1. The entity class is inferred in the constructor.
+
+Optionally, you can provide the entity class in the DTO's constructor. However, this is usually not necessary since the `getTypeConversionClassWithCache` method retrieves it from the type used for the generic. To avoid reflection each time the DTO is used, the type is cached in the `typeArgumentCache` HashMap of the `DtoReflectionUtils` static object.
+
+```kotlin
+constructor(conversionClass: KClass<T>?) {
+    this.entityClass = DtoReflectionUtils.getTypeConversionClassWithCache(this::class, conversionClass)
+}
+```
+
+2. Convert the value
+
+The DTO is converted into a new entity, by using the `ObjectMapper` class and its methods `convertValue` and `updateValue`, to create and update entities, respectively.
+
+```kotlin
+fun create(): T {
+    val newEntity = objectMapper.convertValue(this, entityClass.java)
+    return ensureValid(newEntity)
+}
+
+fun update(entity: T): T {
+    val newEntity = objectMapper.updateValue(entity, this)
+    return ensureValid(newEntity)
+}
+```
+
+3. Validate the entity
+
+The DTO used a pre-configured `Validator` to check for validation errors. If there is any, a `ConstraintViolationException` is thrown with a list of violations. Otherwise, the entity is returned.
+
+```kotlin
+private fun ensureValid(entity: T): T {
+    val violations = validator.validate(entity)
+
+    if (violations.isNotEmpty()) {
+        throw ConstraintViolationException(violations)
+    }
+
+    return entity
+}
+```
+
 Source: [Spring Docs](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller.html) and [Youtube playlist that introduces Spring Boot w/ Kotlin in a very practical way](https://www.youtube.com/watch?v=TJcshrJOnsE&list=PL6gx4Cwl9DGDPsneZWaOFg0H2wsundyGr)
