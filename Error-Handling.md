@@ -37,7 +37,6 @@ However, a drawback is that while the response status is accurately assigned, it
 
 3. #### Method Level
 
-
 Exception handling can be localized within a controller's endpoints by utilizing the `ResponseStatusException` class. This action enables us to interrupt the method's flow while specifying a preferred status code, along with an optional reason and cause for the error.
 
 This approach offers notable benefits:
@@ -62,7 +61,23 @@ fun refreshAccessToken(@RequestBody tokenDto: TokenDto): Map<String, String> {
 
 4. #### Global Exception Handlers
 
+We can create global exception handlers by using the `@ControllerAdvice` class annotation. You can then create handlers by using the `@ExceptionHandler` annotation with the right exception class. You can combine this with the `@ResponseStatus` annotation or `ResponseEntity` to set the status code and the response body.
 
+This is the method we use in the project since it gives us the following advantages:
+- It gives us full control over the body of the response as well as the status code.
+- It provides mapping of several exceptions to the same method, to be handled together.
+- It makes the errors more consistent and simplifies controllers.
+
+```kotlin
+@RestControllerAdvice
+class ErrorController {
+    @ExceptionHandler(IllegalArgumentException::class)
+    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
+    fun illegalArgument(e: IllegalArgumentException): Map<String, String> {
+        return mapOf("error" to (e.message ?: "invalid argument"))
+    }
+}
+```
 
 Source: [Baeldung](https://www.baeldung.com/exception-handling-for-rest-with-spring)
 
