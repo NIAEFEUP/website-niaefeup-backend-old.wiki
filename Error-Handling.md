@@ -45,7 +45,7 @@ This approach offers notable benefits:
 - One exception type can lead to multiple different responses, which does not happen with the other methods.
 - Avoids creating too many custom exceptions or handlers.
 
-However, this approach lacks the capability to establish a uniform method of exception handling, and it becomes challenging to enforce conventions. Moreover, there's a higher likelihood of code duplication across different endpoints. For these reasons, this technique proves effective when used in conjunction with other strategies, particularly global exception handlers. Should you opt for this combination, be mindful that handling the same exception through multiple avenues may lead to unexpected behaviors.
+However, this approach lacks the capability to establish a uniform method of exception handling, and it becomes challenging to enforce conventions. Moreover, there's a higher likelihood of code duplication across different endpoints. For these reasons, this technique proves effective when used in conjunction with other strategies, particularly global exception handlers. Should you opt for this combination, be mindful that handling the same exception through multiple avenues may lead to unexpected (or inconsistent) behaviors.
 
 ```kotlin
 @PostMapping("/refresh")
