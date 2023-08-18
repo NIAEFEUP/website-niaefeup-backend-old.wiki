@@ -97,8 +97,6 @@ data class SimpleError(
 data class CustomError(val errors: List<SimpleError>)
 ```
 
-Note that the only requirement for a custom error class is that it's serializable, such as Kotlin's data classes.
-
 ## Error Controller
 
 As previously mentioned, our project used a **global exception handler** methodology. Currently, this approach utilizes a singular error controller. However, should the class become too extensive in the future, it can be easily divided into distinct semantic error controllers.
