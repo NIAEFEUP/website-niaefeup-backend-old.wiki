@@ -37,14 +37,15 @@ However, a drawback is that while the response status is accurately assigned, it
 
 3. #### Method Level
 
-We can handle exceptions locally on the controller's endpoints by raising the `ResponseStatusException` class. This allows us to cut the flow of the method while returning a status code of choice and, optionally, a reason and cause for the error.
 
-This brings considerable advantages:
+Exception handling can be localized within a controller's endpoints by utilizing the `ResponseStatusException` class. This action enables us to interrupt the method's flow while specifying a preferred status code, along with an optional reason and cause for the error.
+
+This approach offers notable benefits:
 - Excellent for prototyping: We can implement a basic solution quite fast.
 - One exception type can lead to multiple different responses, which does not happen with the other methods.
 - Avoids creating too many custom exceptions or handlers.
 
-However, this is not capable of providing a unified way of exception handling and makes it difficult to enforce conventions. It also makes it very likely to duplicate code across different endpoints. For those reasons, this technique is good when **combined with other approaches**, such as global exception handlers. If you decide to make this combination, be aware that unexpected behavior may arise if the same exception is handled in more than one way!
+However, this approach lacks the capability to establish a uniform method of exception handling, and it becomes challenging to enforce conventions. Moreover, there's a higher likelihood of code duplication across different endpoints. For these reasons, this technique proves effective when used in conjunction with other strategies, particularly global exception handlers. Should you opt for this combination, be mindful that handling the same exception through multiple avenues may lead to unexpected behaviors.
 
 ```kotlin
 @PostMapping("/refresh")
