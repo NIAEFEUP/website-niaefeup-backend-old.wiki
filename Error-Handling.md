@@ -61,12 +61,12 @@ fun refreshAccessToken(@RequestBody tokenDto: TokenDto): Map<String, String> {
 
 4. #### Global Exception Handlers
 
-We can create global exception handlers by using the `@ControllerAdvice` class annotation. You can then create handlers by using the `@ExceptionHandler` annotation with the right exception class. You can combine this with the `@ResponseStatus` annotation or `ResponseEntity` to set the status code and the response body.
+Global exception handlers can be established using the `@ControllerAdvice` or `@RestControllerAdvice` class annotations (the difference being the inclusion of a response body). Subsequently, you can generate handlers using the `@ExceptionHandler` annotation alongside the appropriate exception class. This approach can be combined with either the `@ResponseStatus` annotation or `ResponseEntity` to specify both the response body and the status code.
 
-This is the method we use in the project since it gives us the following advantages:
+In our project, we adopt this approach due to the following advantages it offers:
 - It gives us full control over the body of the response as well as the status code.
-- It provides mapping of several exceptions to the same method, to be handled together.
-- It makes the errors more consistent and simplifies controllers.
+- Enabling the mapping of multiple exceptions to a single method for unified handling.
+- Enhancing error consistency and simplifying controller logic.
 
 ```kotlin
 @RestControllerAdvice
@@ -83,4 +83,73 @@ Source: [Baeldung](https://www.baeldung.com/exception-handling-for-rest-with-spr
 
 ## Custom Errors
 
+To ensure uniformity throughout our API, all errors adhere to a consistent structure. Our error messages are structured as an array of individual errors, each comprising a message, and optionally, `param` and `value` attributes. This adaptable format is easily extensible, making it especially advantageous for handling validations.
+
+The present implementation of these classes is as follows:
+
+```kotlin
+data class SimpleError(
+    val message: String,
+    val param: String? = null,
+    val value: Any? = null
+)
+
+data class CustomError(val errors: List<SimpleError>)
+```
+
 ## Error Controller
+
+As previously mentioned, our project used a **global exception handler** methodology. Currently, this approach utilizes a singular error controller. However, should the class become too extensive in the future, it can be easily divided into distinct semantic error controllers.
+
+One notable distinction in our error controller, compared to the prior example, is the inclusion of a *catch-all* endpoint intended for all unspecified routes. This ensures a consistent 404 error response with a uniform message. To achieve this, the `@RestController` annotation is applied, and the class extends the `ErrorController` interface. This designates to Spring that any unmapped routes should default to this controller.
+
+Below is a snippet from the current controller. For a more comprehensive understanding, please refer to the actual class within the project.
+
+```kotlin
+@RestController
+@RestControllerAdvice
+class ErrorController(private val objectMapper: ObjectMapper) : ErrorController, Logging {
+
+    @RequestMapping("/**")
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    fun endpointNotFound(): CustomError = wrapSimpleError("invalid endpoint")
+
+    @ExceptionHandler(ConstraintViolationException::class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    fun invalidArguments(e: ConstraintViolationException): CustomError {
+        val errors = mutableListOf<SimpleError>()
+        e.constraintViolations.forEach { violation ->
+            errors.add(
+                SimpleError(
+                    violation.message,
+                    violation.propertyPath.toString(),
+                    violation.invalidValue.takeIf { it.isSerializable() }
+                )
+            )
+        }
+        return CustomError(errors)
+    }
+
+    @ExceptionHandler(Exception::class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    fun unexpectedError(e: Exception): CustomError {
+        logger.error(e.message)
+        return wrapSimpleError("unexpected error")
+    }
+
+    // ...
+
+    fun wrapSimpleError(msg: String, param: String? = null, value: Any? = null) = CustomError(
+        mutableListOf(SimpleError(msg, param, value))
+    )
+
+    fun Any.isSerializable() = try {
+        objectMapper.writeValueAsString(this)
+        true
+    } catch (err: Exception) {
+        false
+    }
+}
+```
+
+Source: [StackOverflow - @ControllerAdvice vs ErrorController](https://stackoverflow.com/questions/40489606/spring-controlleradvice-vs-errorcontroller)
