@@ -51,6 +51,8 @@ To grasp the `createAccount()` method better, please read the section about <a h
 
 **IMPORTANT:** Some services will need to use the `@Transactional` annotation to perform operations that handle relationships. This feature transforms all DB operations in a function (or all functions within a class) into a single transaction. This allows us to handle multiple entities at once in the same request.
 
+Source: [StackOverflow - Transações](https://pt.stackoverflow.com/questions/26503/funcionamento-do-transactional-do-spring-framework)
+
 ## Controllers
 
 The web layers define all routes/endpoints exposed in the API by using controllers. The function associated with each route usually only calls a few of the services' methods.
