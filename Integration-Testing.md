@@ -179,15 +179,15 @@ Sources: [Baeldung](https://www.baeldung.com/java-spring-mockito-mock-mockbean) 
 
 ## Custom Test Utilities
 
-There are some custom utilities in addition to the ones provided by Spring. The main ones will be listed here for consultation. You are encouraged to create your own whenever you see fit and add them here!
+In addition to the Spring-provided utilities, there are custom utilities available. The primary ones are presented below for your reference. Feel free to create your own utilities when required and include them in this list!
 
 ### Custom Annotations
 
-It is possible to create custom annotations by grouping a set of other annotations. This helps the tests look cleaner and ensures that all of them use the same configuration.
+Custom annotations can be designed to group together a set of other annotations. This enhances the readability of tests and guarantees consistent configurations across them.
 
 #### `@ControllerTest`
 
-`@ControllerTest` configures the main test class of a controller.
+The `@ControllerTest` annotation is responsible for configuring the main test class of a controller.
 
 ```kotlin
 @Target(AnnotationTarget.CLASS)
@@ -204,15 +204,15 @@ internal annotation class ControllerTest
 ```
 
 It is composed of the following annotations:
-- `@SpringBootTest`: Boots SpringBoot and sets up all related configurations.
-- `@AutoConfigureMockMvc`: Automatically configures `MockMvc`, used for sending requests to the application.
+- `@SpringBootTest`: Initializes SpringBoot and sets up all related configurations.
+- `@AutoConfigureMockMvc`: Automatically configures the `MockMvc` instance, used for sending requests to the application.
 - `@AutoConfigureRestDocs`: Automatically configures the generation of Spring REST documentation.
 - `@AutoConfigureTestDatabase`: Automatically configures and starts an in-memory test database.
-- `@TestExecutionListeners`: Register all listeners used by the test class. Currently, we use a listener to reset the database before each test method. The merge mode is `MERGE_WITH_DEFAULTS` so as to not exclude any defaults.
+- `@TestExecutionListeners`: Registers all listeners used by the test class. Currently, a listener is employed to reset the database before each test method. The merge mode is set to `MERGE_WITH_DEFAULTS` to ensure that defaults are not excluded.
 
 #### `@NestedTest`
 
-`@NestedTest` configures any test classes inside of a controller test.
+The `@NestedTest` annotation is employed to configure any test classes within a controller test.
 
 ```kotlin
 @Target(AnnotationTarget.CLASS)
@@ -223,10 +223,12 @@ internal annotation class NestedTest
 ```
 
 It is composed of the following annotations:
-- `@Nested`: Signals that the annotated class is a nested, non-static test class that shares the setup and state with the enclosing class.
-- `@TestInstance`: Setting the lifecycle to `PER_CLASS` enables the `@BeforeAll` and `@AfterAll` features of JUnit. This is needed because the test methods would otherwise need to be static, which bloats the code doesn't work in Kotlin's inner classes. In practice, there is one instance of the test class that is reused for the invocations of all test methods in the class.
+- `@Nested`: Signals that the annotated class is a nested, non-static test class that shares setup and state with the enclosing class.
+- `@TestInstance`: Setting the lifecycle to `PER_CLASS` enables the utilization of `@BeforeAll` and `@AfterAll` features within JUnit. This setting is essential as test methods would otherwise need to be static, which bloats the code and doesn't work with Kotlin's inner classes. In practice, one instance of the test class is reused for invoking all test methods within the class.
 
 ### TestUtils
+
+`TestUtils` is a class containing compact, static utility methods that are recurrently utilized across diverse test classes. It's important to emphasize that employing `TestUtils` should be considered as a final option. This approach is advisable when annotations, extensions, or standard methods are not viable or would lead to redundant code.
 
 ### Multipart Builder
 
