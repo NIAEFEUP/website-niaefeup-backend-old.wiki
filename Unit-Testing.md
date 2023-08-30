@@ -41,4 +41,4 @@ When crafting tests, bear in mind these crucial points:
 
 It's worth noting that IntelliJ provides many testing-centric features, so we encourage you to delve into their utility.
 
-
+**Note:** If needed, you can read about mocks in [Integration Testing - Mocking](https://github.com/NIAEFEUP/website-niaefeup-backend/wiki/Integration-Testing#mocking).
