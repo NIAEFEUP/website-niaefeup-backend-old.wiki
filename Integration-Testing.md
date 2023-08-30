@@ -10,8 +10,8 @@ Additionally, it's essential to highlight that the [[API Documentation]] is form
 
 - <a href="#integration-vs-unit-tests">Integration vs Unit Tests</a>
 - <a href="#how-to-test-requests">How to Test Requests</a>
-- <a href="#implementation---controller-tests">Implementation - Controller Tests</a>
 - <a href="#custom-test-utilities">Custom Test Utilities</a>
+- <a href="#implementation---controller-tests">Implementation - Controller Tests</a>
 - <a href="#testing-validations">Testing Validations</a>
 - <a href="#cleaning-the-database">Cleaning the Database</a>
 
@@ -177,11 +177,11 @@ class MockBeanAnnotationIntegrationTest @Autowired constructor(
 
 Sources: [Baeldung](https://www.baeldung.com/java-spring-mockito-mock-mockbean) and [Reflectoring](https://reflectoring.io/spring-boot-mock/).
 
-## Implementation - Controller Tests
-
 ## Custom Test Utilities
 
 annotations, testutils, extensions, multipart
+
+## Implementation - Controller Tests
 
 ## Testing Validations
 
