@@ -38,7 +38,7 @@ Just like it's explained at the start of this page, integration testing has a di
 
 As previously highlighted, Integration Tests (ITs) test application behavior by sending requests, verifying the expected response, and evaluating the system's post-request state. In the Spring framework, the majority of ITs can be composed utilizing the methods demonstrated in the example below.
 
-The test creation process involves three key stages: setup (performed directly in the test method or facilitated by JUnit's `before each/all` features), executing the request, and validating assertions. If needed, a cleanup phase can be included (performed directly in the test method or facilitated by JUnit's `after each/all` features).
+The test creation process involves three key stages: setup (performed directly in the test method or facilitated by JUnit's `@BeforeEach`/`@BeforeAll`), executing the request, and validating assertions. If needed, a cleanup phase can be included (performed directly in the test method or facilitated by JUnit's `@AfterEach`/`@AfterAll`).
 
 ```kotlin
 @SpringBootTest
@@ -89,7 +89,11 @@ Here's a closer look at the example:
 - `jsonPath` can be utilized to validate aspects of the response's body, such as format, content, and values.
 - Lastly, `assert` statements, combined with the repository, are employed to verify the application's final state.
 
-falar em mais detalhe de requests (subsections), falar do transactional e do mockito
+We'll now delve into slightly more advanced techniques that are commonly used in ITs.
+
+### Handling Transactions
+
+### Mocking
 
 ## Implementation - Controller Tests
 
