@@ -230,6 +230,19 @@ It is composed of the following annotations:
 
 `TestUtils` is a class containing compact, static utility methods that are recurrently utilized across diverse test classes. It's important to emphasize that employing `TestUtils` should be considered as a final option. This approach is advisable when annotations, extensions, or standard methods are not viable or would lead to redundant code.
 
+```kotlin
+class TestUtils {
+    companion object {
+        fun createDate(year: Int, month: Int, day: Int): Date {
+            return Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                .apply { set(year, month, day, 0, 0, 0) }
+                .time
+        }
+        // ...
+    }
+}
+```
+
 ### Multipart Builder
 
 ## Implementation - Controller Tests
