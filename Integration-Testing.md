@@ -179,7 +179,56 @@ Sources: [Baeldung](https://www.baeldung.com/java-spring-mockito-mock-mockbean) 
 
 ## Custom Test Utilities
 
-annotations, testutils, extensions, multipart
+There are some custom utilities in addition to the ones provided by Spring. The main ones will be listed here for consultation. You are encouraged to create your own whenever you see fit and add them here!
+
+### Custom Annotations
+
+It is possible to create custom annotations by grouping a set of other annotations. This helps the tests look cleaner and ensures that all of them use the same configuration.
+
+#### `@ControllerTest`
+
+`@ControllerTest` configures the main test class of a controller.
+
+```kotlin
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.RUNTIME)
+@SpringBootTest
+@AutoConfigureMockMvc
+@AutoConfigureRestDocs
+@AutoConfigureTestDatabase
+@TestExecutionListeners(
+    listeners = [DbCleanupListener::class],
+    mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS
+)
+internal annotation class ControllerTest
+```
+
+It is composed of the following annotations:
+- `@SpringBootTest`: Boots SpringBoot and sets up all related configurations.
+- `@AutoConfigureMockMvc`: Automatically configures `MockMvc`, used for sending requests to the application.
+- `@AutoConfigureRestDocs`: Automatically configures the generation of Spring REST documentation.
+- `@AutoConfigureTestDatabase`: Automatically configures and starts an in-memory test database.
+- `@TestExecutionListeners`: Register all listeners used by the test class. Currently, we use a listener to reset the database before each test method. The merge mode is `MERGE_WITH_DEFAULTS` so as to not exclude any defaults.
+
+#### `@NestedTest`
+
+`@NestedTest` configures any test classes inside of a controller test.
+
+```kotlin
+@Target(AnnotationTarget.CLASS)
+@Retention(AnnotationRetention.RUNTIME)
+@Nested
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+internal annotation class NestedTest
+```
+
+It is composed of the following annotations:
+- `@Nested`: Signals that the annotated class is a nested, non-static test class that shares the setup and state with the enclosing class.
+- `@TestInstance`: Setting the lifecycle to `PER_CLASS` enables the `@BeforeAll` and `@AfterAll` features of JUnit. This is needed because the test methods would otherwise need to be static, which bloats the code doesn't work in Kotlin's inner classes. In practice, there is one instance of the test class that is reused for the invocations of all test methods in the class.
+
+### TestUtils
+
+### Multipart Builder
 
 ## Implementation - Controller Tests
 
