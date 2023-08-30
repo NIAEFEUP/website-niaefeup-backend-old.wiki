@@ -93,7 +93,89 @@ We'll now delve into slightly more advanced techniques that are commonly used in
 
 ### Handling Transactions
 
+Similar to the behavior observed in the [Services](https://github.com/NIAEFEUP/website-niaefeup-backend/wiki/Services-and-Controllers#services) section, operations responsible for managing relationships (or any actions involving multiple entities) will not be persisted correctly unless they are marked with the `@Transactional` annotation. If such operations are executed within a non-transactional test context, the relationships will not be stored, potentially leading to unexpected outcomes or runtime errors. This phenomenon is tied to Hibernate's concept of sessions, which is elaborated further in this [article](https://www.tutorialspoint.com/hibernate/hibernate_sessions.htm).
+
+Applying the `@Transactional` annotation to a test or a test class ensures that the code within the test runs within the same session and all operations triggered by requests will behave as expected. However, it's crucial to note that these modifications will only be **persisted upon the test's completion**. As a result, prior to executing any assertions involving repository operations, it's necessary to manually end the current transaction and start a new one. To streamline this process, there exists a function within `TestUtils` designed to handle this:
+
+```kotlin
+fun startNewTransaction(rollback: Boolean = false) {
+    if (rollback) {
+        TestTransaction.flagForRollback()
+    } else {
+        TestTransaction.flagForCommit()
+    }
+    TestTransaction.end()
+    TestTransaction.start()
+}
+```
+
+It's worth highlighting that committing during tests is not problematic due to the fact that the database is automatically reset before the start of each test method. More insights regarding this can be found in the <a href="#cleaning-the-database">Database Cleanup</a> section.
+
 ### Mocking
+
+Even though integration testing eliminates the need for many of the mocks that would be required in unit testing scenarios, there are instances where mocking remains highly advantageous. In the project, we employ the widely-used [Mockito](https://site.mockito.org/) framework.
+
+An excellent illustration of the indispensability of mocks is demonstrated through the ability to predict system-generated UUIDs, a critical aspect when testing file storage functionality:
+
+```kotlin
+// ...
+
+private val uuid: UUID = UUID.randomUUID()
+private val mockedSettings = Mockito.mockStatic(UUID::class.java)
+
+@BeforeAll
+fun setupMocks() {
+    Mockito.`when`(UUID.randomUUID()).thenReturn(uuid)
+}
+
+@AfterAll
+fun cleanup() {
+    mockedSettings.close()
+}
+
+@Test
+fun `should create the account with valid image`() {
+    val expectedPhotoPath = "${uploadConfigProperties.staticServe}/profile/${testAccount.email}-$uuid.jpeg"
+
+    mockMvc.multipartBuilder("/accounts/new")
+        .addPart("account", testAccount.toJson())
+        .addFile()
+        .perform()
+        .andExpectAll(
+            status().isOk,
+            content().contentType(MediaType.APPLICATION_JSON),
+            jsonPath("$.photo").value(expectedPhotoPath)
+        )
+
+// ...
+```
+
+Note that Spring also offers mocking features, such as `@MockBean` and `@SpyBean`, that might be useful in some cases. The mock will replace or wrap any existing bean of the same type in the application context. For example:
+
+It's important to note that Spring also offers its own mocking features, such as `@MockBean` and `@SpyBean`, which can prove beneficial in certain scenarios. These mocks are designed, respectively, to replace and encapsulate any existing beans of the same type within the application context. For instance:
+
+```kotlin
+@SpringBootTest
+@AutoConfigureTestDatabase
+class MockBeanAnnotationIntegrationTest @Autowired constructor(
+    @MockBean val mockRepository: RoleRepository,
+    val context: ApplicationContext
+) {
+    @Test
+    fun `should returned mocked value`() {
+        Mockito.`when`(mockRepository.count()).thenReturn(123L)
+
+        // Simulate repository used in the application
+        val contextRepository = context.getBean(RoleRepository::class.java)
+        val roleCount = contextRepository.count()
+
+        Assertions.assertEquals(123L, roleCount)
+        Mockito.verify(mockRepository).count()
+    }
+}
+```
+
+Sources: [Baeldung](https://www.baeldung.com/java-spring-mockito-mock-mockbean) and [Reflectoring](https://reflectoring.io/spring-boot-mock/).
 
 ## Implementation - Controller Tests
 
