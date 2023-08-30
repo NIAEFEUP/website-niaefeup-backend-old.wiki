@@ -1,6 +1,10 @@
-what are integration tests, and why use them?
+Integration tests are a type of software testing where individual components or modules of a system are combined and tested as a group to ensure they work together seamlessly. In our case, these tests ensure the correct behavior of the server.
 
-remind about documentation
+Apart from testing all the parts of our server together, They serve as a valuable substitute for unit tests in parts of the program that would otherwise be too difficult to isolate with techniques such as mocks - like controllers and services - due to complex dependencies. This is especially true when certain components, such as repositories, are used by these elements.
+
+Much like various other testing methodologies, creating new integration tests becomes crucial upon the introduction of new features, changes, or bug fixes that are implemented and made accessible through the API, thereby becoming visible to users.
+
+Additionally, it's essential to highlight that the [[API Documentation]] is formulated while creating integration tests. Further details regarding this can be found on the specialized wiki page.
 
 ## Contents
 
@@ -12,7 +16,7 @@ remind about documentation
 
 falar do transactional
 
-## Integration Tests' Structure
+## Implementation - Controller Tests
 
 ## Custom Test Utilities
 
