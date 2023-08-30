@@ -9,8 +9,9 @@ Additionally, it's essential to highlight that the [[API Documentation]] is form
 ## Contents
 
 - <a href="#integration-vs-unit-tests">Integration vs Unit Tests</a>
-- <a href="#integration-vs-unit-tests">Integration vs Unit Tests</a>
-- <a href="#integration-vs-unit-tests">Integration vs Unit Tests</a>
+- <a href="#how-to-test-requests">How to Test Requests</a>
+- <a href="#integration-vs-unit-tests">Implementation - Controller Tests</a>
+- <a href="#custom-test-utilities">Custom Test Utilities</a>
 
 ## Integration vs Unit Tests
 
