@@ -17,9 +17,25 @@ Additionally, it's essential to highlight that the [[API Documentation]] is form
 
 ## Integration vs Unit Tests
 
+Just like it's explained at the start of this page, integration testing has a different purpose compared to unit testing. However, before getting into integration tests (ITs), it's important to know how to create unit tests since they use the same testing framework and structure. This section brings together the main similarities and differences between these two testing methods and how we apply them in our project.
+
+### Similarities
+
+- Together, they ensure the correct behavior of the system.
+- They use [JUnit](https://junit.org/junit5/) as the testing framework.
+- They reside in the `test/` package.
+- All JUnit's features can be used, such as `@DisplayName` and `@BeforeEach`.
+
+### Differences
+
+- Instead of calling a simple method, ITs use a **real instance** of the application with a test database.
+- ITs work like Spring components and can make use of dependency injection (read [[Understanding Spring]]).
+- Instead of simple operations, ITs test the state of the system before and after making a request, as well as its response.
+- Other than JUnit's features, ITs use Spring's repositories and `MockMvc` to interact with the application.
+
 ## How to Test Requests
 
-falar do transactional
+falar do transactional e do mockito
 
 ## Implementation - Controller Tests
 
