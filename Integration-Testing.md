@@ -23,8 +23,8 @@ Just like it's explained at the start of this page, integration testing has a di
 
 - Their combined effort ensures the accurate behavior of the system.
 - They rely on [JUnit](https://junit.org/junit5/) as the testing framework.
-- They reside in the `test/` package.
 - All JUnit's features can be used, such as `@DisplayName` and `@BeforeEach`.
+- They reside in the `test/` package.
 
 ### Differences
 
