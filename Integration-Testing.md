@@ -32,6 +32,7 @@ Just like it's explained at the start of this page, integration testing has a di
 - ITs work like Spring components and can make use of dependency injection (read [[Understanding Spring]]).
 - Instead of simple operations, ITs test the state of the system before and after making a request, as well as its response.
 - Other than JUnit's features, ITs use Spring's repositories and `MockMvc` to interact with the application.
+- In our case, all ITs are located within the `test/controller` package and refer to their respective controllers.
 
 ## How to Test Requests
 
