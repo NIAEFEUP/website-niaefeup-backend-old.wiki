@@ -21,14 +21,14 @@ Just like it's explained at the start of this page, integration testing has a di
 
 ### Similarities
 
-- Together, they ensure the correct behavior of the system.
-- They use [JUnit](https://junit.org/junit5/) as the testing framework.
+- Their combined effort ensures the accurate behavior of the system.
+- They rely on [JUnit](https://junit.org/junit5/) as the testing framework.
 - They reside in the `test/` package.
 - All JUnit's features can be used, such as `@DisplayName` and `@BeforeEach`.
 
 ### Differences
 
-- Instead of calling a simple method, ITs use a **real instance** of the application with a test database.
+- Instead of invoking a simple method, integration tests (ITs) employ an **actual instance** of the application with a test database.
 - ITs work like Spring components and can make use of dependency injection (read [[Understanding Spring]]).
 - Instead of simple operations, ITs test the state of the system before and after making a request, as well as its response.
 - Other than JUnit's features, ITs use Spring's repositories and `MockMvc` to interact with the application.
