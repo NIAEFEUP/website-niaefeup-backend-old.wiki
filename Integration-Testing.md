@@ -246,6 +246,36 @@ class TestUtils {
 
 ### Multipart Builder
 
+To simplify the creation of requests using multipart form data, we utilize an [extension function](https://kotlinlang.org/docs/extensions.html) for the `MockMvc` class:
+
+```kotlin
+fun MockMvc.multipartBuilder(uri: String): MockMvcMultipartBuilder {
+    return MockMvcMultipartBuilder(this, uri)
+}
+```
+
+This `MockMvcMultipartBuilder` class is also custom and offers techniques to construct and execute the request, much like regular requests. Illustrative methods of this class include:
+- `addPart(key: String, data: String)`
+- `addFile(name: String, filename: String, content: String, contentType: String)`
+- `asPutMethod()`
+- `perform()`
+
+For instance, this extended function could be used in the following manner:
+
+```kotlin
+mockMvc.multipartBuilder("/events/new")
+    .addPart("event", objectMapper.writeValueAsString(testEvent))
+    .addFile(name = "image", filename = "image.pdf")
+    .perform()
+    .andExpectAll(
+        status().isBadRequest,
+        content().contentType(MediaType.APPLICATION_JSON),
+        jsonPath("$.errors.length()").value(1),
+        jsonPath("$.errors[0].message").value("invalid image type (png, jpg,  jpeg or webp)"),
+        jsonPath("$.errors[0].param").value("createEvent.image")
+    )
+```
+
 ## Implementation - Controller Tests
 
 ## Testing Validations
