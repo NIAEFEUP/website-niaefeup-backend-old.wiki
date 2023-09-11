@@ -24,7 +24,53 @@ The application operates with a single service, and this decision is determined 
 
 ### Static File Uploader
 
+The static file uploader simply utilizes the server's file system for local storage of files. While this may not be the preferred production setup, it serves as a reliable alternative during testing and in case any issues arise with cloud storage.
+
+```kotlin
+class StaticFileUploader(private val storePath: String, private val servePath: String) : FileUploader() {
+    override fun uploadImage(folder: String, fileName: String, image: ByteArray): String {
+        val file = File("$storePath/$folder/$fileName")
+        file.parentFile.mkdirs()
+        file.createNewFile()
+        file.writeBytes(image)
+
+        return "$servePath/$folder/$fileName"
+    }
+}
+```
+
+- The `storePath` refers to the directory where files are stored on the server.
+- The `servePath` represents the URL used to serve static files.
+- `file.parentFile.mkdirs()` has been included to ensure the creation of all necessary directories.
+
 ### Cloudinary File Uploader
+
+[Cloudinary](https://cloudinary.com) is the service we use for cloud storage. Using a service like this is a must to make sure we do not lose any crucial data that would otherwise be stored on the server.
+
+```kotlin
+class CloudinaryFileUploader(private val basePath: String, private val cloudinary: Cloudinary) : FileUploader() {
+    override fun uploadImage(folder: String, fileName: String, image: ByteArray): String {
+        val path = "$basePath/$folder/$fileName"
+
+        val imageTransformation = Transformation().width(250).height(250).crop("thumb").chain()
+
+        val result = cloudinary.uploader().upload(
+            image,
+            mapOf(
+                "public_id" to path,
+                "overwrite" to true,
+                "transformation" to imageTransformation
+            )
+        )
+
+        return result["url"]?.toString() ?: ""
+    }
+}
+```
+
+- The `folder` refers to the directory where files are stored on Cloudinary.
+- `Cloudinary` is the class provided by an external library used to communicate with Cloudinary.
+- The image is transformed before the upload, to avoid using excessive storage.
 
 ## Configuration
 
