@@ -454,7 +454,7 @@ The logic of the listener goes as follows:
 
 #### Implement the `TestExecutionListener` interface
 
-First of all, we need to implement the interface and override the `beforeTestMethod` to execute arbitrary code before each test case executes. Then, we add this listener to our `@ControllerTest` annotation:
+We start by implementing the `TestExecutionListener` interface and overriding the `beforeTestMethod` method to execute custom code before each test case is executed. We then add this listener to our `@ControllerTest` annotation:
 
 ```kotlin
 // DbCleanupListener.kt
@@ -480,22 +480,23 @@ internal annotation class ControllerTest
 
 #### Clean the Data Source
 
-In order to successfully reset the database, we need to get the data source used to do the following:
-- Create a statement object, allowing us to write and execute SQL statements.
-- Disable constraints by deactivating referential integrity.
-- Truncate all tables and restart their identity, so as to not mess up ID numbers.
-- Reset the sequences to ensure the ID generation starts at 1.
-- Re-enable constraints.
+To successfully reset the database, specific actions are required:
 
-The implementation has a few more details and can be found at `src/test/utils/listeners/DbCleanupListener.kt`. The source for this method was [this article](https://better-coding.com/springboot-resetting-h2-database-before-each-integration-test/).
+- Creation of a statement object to write and execute SQL statements.
+- Deactivation of constraints, thereby disabling referential integrity.
+- Truncation of all tables and the restart of their identity to prevent ID number issues.
+- Resetting of sequences to ensure ID generation begins at 1.
+- Re-enabling constraints.
+
+For a more detailed implementation, please refer to `src/test/utils/listeners/DbCleanupListener.kt`. The inspiration for this method can be traced back to [this article](https://better-coding.com/springboot-resetting-h2-database-before-each-integration-test/).
 
 #### Clean the Entity Manager
 
-Spring uses an entity manager with a sequence generator. Other than the database mechanism, this generator uses an optimizer that will not reset ID generation unless we set it to null (which forces a re-initialization later on).
+Spring uses an entity manager equipped with a sequence generator. In addition to the database mechanism, this generator utilizes an optimizer that won't reset ID generation unless we set it to null, thereby triggering a re-initialization at a later point.
 
-The code won't be included here since it's a bit hard to gasp and not so important for the case but you can always analyze it at `src/test/utils/listeners/DbCleanupListener.kt` and look at [this thread](https://stackoverflow.com/questions/43586360/how-to-reset-hibernate-sequence-generators) for extra clarifications.
+For the actual code pertaining to this aspect, it's a bit complicated and may not be critical for our case. Nevertheless, you can examine it in detail in `src/test/utils/listeners/DbCleanupListener.kt`. If you need further insights, you can refer to [this thread](https://stackoverflow.com/questions/43586360/how-to-reset-hibernate-sequence-generators).
 
-Excluding any extra methods, the final function looks like this:
+Excluding any auxiliary methods, the final function appears as follows:
 
 ```kotlin
 override fun beforeTestMethod(testContext: TestContext) {
