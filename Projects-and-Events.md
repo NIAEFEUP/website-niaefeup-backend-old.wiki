@@ -94,11 +94,11 @@ class EventDto(
 
 ## Services
 
-It's in the services where we see the fruits of the activity abstraction. Here, we implement an abstract class with the common operations between projects and events, while specific ones reside in their respective services.
+In the services layer, the benefits of the activity abstraction become evident. Here, we create an abstract class that encapsulates common operations shared between projects and events, while specific operations reside within their respective services.
 
-An important thing worth noting is that the abstract service is called `AbstractActivityService` because there also exists an `ActivityService` used by services that only use activities (i.e. don't discriminate between projects and events).
+An important point to highlight is that the abstract service is named `AbstractActivityService`. This distinction is crucial because there is also an `ActivityService` utilized by services that exclusively deal with activities and do not differentiate between projects and events.
 
-It looks something like this:
+The structure resembles something like this:
 
 ```kotlin
 // Incomplete
