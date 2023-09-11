@@ -12,7 +12,6 @@ Additionally, it's essential to highlight that the [[API Documentation]] is form
 - <a href="#how-to-test-requests">How to Test Requests</a>
 - <a href="#custom-test-utilities">Custom Test Utilities</a>
 - <a href="#implementation---controller-tests">Implementation - Controller Tests</a>
-- <a href="#testing-validations">Testing Validations</a>
 - <a href="#cleaning-the-database">Cleaning the Database</a>
 
 ## Integration vs Unit Tests
