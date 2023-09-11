@@ -45,7 +45,7 @@ class StaticFileUploader(private val storePath: String, private val servePath: S
 
 ### Cloudinary File Uploader
 
-[Cloudinary](https://cloudinary.com) is the service we use for cloud storage. Using a service like this is a must to make sure we do not lose any crucial data that would otherwise be stored on the server.
+[Cloudinary](https://cloudinary.com) is the cloud storage service we utilize. Employing a service like this is essential to safeguard crucial data and prevent any potential loss that might occur if the data were stored solely on the server.
 
 ```kotlin
 class CloudinaryFileUploader(private val basePath: String, private val cloudinary: Cloudinary) : FileUploader() {
@@ -68,9 +68,9 @@ class CloudinaryFileUploader(private val basePath: String, private val cloudinar
 }
 ```
 
-- The `folder` refers to the directory where files are stored on Cloudinary.
-- `Cloudinary` is the class provided by an external library used to communicate with Cloudinary.
-- The image is transformed before the upload, to avoid using excessive storage.
+- The `folder` parameter specifies the directory where files are stored on Cloudinary.
+- We utilize the `Cloudinary` class, which is part of an external library, to establish communication with the Cloudinary service.
+- Prior to uploading, the image undergoes transformation to prevent excessive storage consumption.
 
 ## Configuration
 
