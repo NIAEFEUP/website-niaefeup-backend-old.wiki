@@ -74,3 +74,44 @@ class CloudinaryFileUploader(private val basePath: String, private val cloudinar
 
 ## Configuration
 
+Having learned how to implement various types of file uploaders, the remaining aspect is understanding how the application determines which uploader to use. To properly understand this, please refer to the [[Configuration]] wiki page.
+
+To begin, a set of configuration properties is utilized to inform the application about the chosen file-uploading service:
+
+```kotlin
+@ConfigurationProperties(prefix = "upload")
+class UploadConfigProperties(
+    val provider: String?,
+    val cloudinaryUrl: String?,
+    val cloudinaryBasePath: String?,
+    val staticPath: String?,
+    val staticServe: String?
+)
+```
+
+- `provider` is the name of the service provider in use, which can currently be either *static* or *cloudinary*.
+- `cloudinaryUrl` and `cloudinaryBasePath` represent the URL of your Cloudinary dashboard and the directory where files will be stored.
+- `staticPath` and `staticServe` correspond to the directory where files are stored on the server and the URL used for serving them.
+
+The decision regarding which uploader to employ at startup is made by defining a custom bean for `FileUploader`. The specified `provider` is examined and the respective service is configured accordingly:
+
+```kotlin
+@Configuration
+class UploadConfig(
+    private val uploadConfigProperties: UploadConfigProperties
+) {
+    @Bean
+    fun fileUploader(): FileUploader {
+        return when (uploadConfigProperties.provider) {
+            "cloudinary" -> CloudinaryFileUploader(
+                uploadConfigProperties.cloudinaryBasePath ?: "/",
+                Cloudinary(uploadConfigProperties.cloudinaryUrl ?: throw Error("Cloudinary URL not provided"))
+            )
+            else -> StaticFileUploader(
+                uploadConfigProperties.staticPath?.let { ResourceUtils.getFile(it).absolutePath } ?: "",
+                uploadConfigProperties.staticServe ?: "localhost:8080"
+            )
+        }
+    }
+}
+```
