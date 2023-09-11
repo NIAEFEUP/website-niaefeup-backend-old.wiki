@@ -17,7 +17,7 @@ Implementing the models closely resembles Kotlin's inheritance, but there are so
 - While fields from the `Activity` class should still be included in the constructors of subclasses, validation logic should be concentrated within the `Activity` class. This ensures the consistency of errors in the subclasses.
 
 ```kotlin
-// Activity.kt (incomplete)
+// Incomplete
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 abstract class Activity(
@@ -29,8 +29,10 @@ abstract class Activity(
     @GeneratedValue
     open val id: Long? = null
 )
+```
 
-// Project.kt (incomplete)
+```kotlin
+// Incomplete
 @Entity
 class Project(
     title: String,
@@ -43,6 +45,90 @@ class Project(
 
 ## Repositories
 
+Generalization in the repositories follows a straightforward approach. We declare an interface that uses an `Activity` subclass as a generic parameter:
+
+```kotlin
+@Repository
+interface ActivityRepository<T : Activity> : CrudRepository<T, Long> {
+    fun findBySlug(slug: String?): T?
+}
+```
+
+```kotlin
+@Repository
+interface EventRepository : ActivityRepository<Event> {
+    fun findAllByCategory(category: String): List<Event>
+}
+```
+
 ## DTOs
 
+Just like the models and repositories, DTOs use the activity abstraction to prevent code redundancy in the service layer. To achieve this, we establish an abstract `ActivityDto` with an `Activity` subclass as a generic parameter:
+
+```kotlin
+abstract class ActivityDto<T : Activity>(
+    val title: String,
+    val description: String,
+    val teamMembersIds: List<Long>?,
+    val slug: String?,
+    var image: String?,
+    @JsonIgnore
+    var imageFile: MultipartFile? = null
+) : EntityDto<T>()
+```
+
+```kotlin
+class EventDto(
+    title: String,
+    description: String,
+    teamMembersIds: List<Long>?,
+    slug: String?,
+    image: String?,
+
+    val registerUrl: String?,
+    val dateInterval: DateInterval,
+    val location: String?,
+    val category: String?
+) : ActivityDto<Event>(title, description, teamMembersIds, slug, image)
+```
+
 ## Services
+
+It's in the services where we see the fruits of the activity abstraction. Here, we implement an abstract class with the common operations between projects and events, while specific ones reside in their respective services.
+
+An important thing worth noting is that the abstract service is called `AbstractActivityService` because there also exists an `ActivityService` used by services that only use activities (i.e. don't discriminate between projects and events).
+
+It looks something like this:
+
+```kotlin
+// Incomplete
+@Service
+abstract class AbstractActivityService<T : Activity>(
+    protected val repository: ActivityRepository<T>,
+    protected val accountService: AccountService,
+    protected val fileUploader: FileUploader
+) {
+    ...
+}
+```
+
+```kotlin
+@Service
+class ActivityService(
+    repository: ActivityRepository<Activity>,
+    accountService: AccountService,
+    fileUploader: FileUploader
+) : AbstractActivityService<Activity>(repository, accountService, fileUploader)
+```
+
+```kotlin
+// Incomplete
+@Service
+class EventService(
+    override val repository: EventRepository,
+    accountService: AccountService,
+    fileUploader: FileUploader
+) : AbstractActivityService<Event>(repository, accountService, fileUploader) {
+    ...
+}
+```
