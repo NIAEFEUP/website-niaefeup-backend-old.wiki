@@ -307,15 +307,26 @@ class ValidationTester(
             )
     }
 
-    fun isNotEmpty() {
+    fun hasSizeBetween(min: Int, max: Int) {
         val params = requiredFields.toMutableMap()
-        params[param] = ""
+        val smallValue = "a".repeat(min - 1)
+        params[param] = smallValue
         req(params)
             .expectValidationError()
             .andExpectAll(
-                jsonPath("$.errors[0].message").value("must not be empty"),
+                jsonPath("$.errors[0].message").value("size must be between $min and $max"),
                 jsonPath("$.errors[0].param").value(getParamName()),
-                jsonPath("$.errors[0].value").value("")
+                jsonPath("$.errors[0].value").value(smallValue)
+            )
+
+        val bigValue = "a".repeat(max + 1)
+        params[param] = bigValue
+        req(params)
+            .expectValidationError()
+            .andExpectAll(
+                jsonPath("$.errors[0].message").value("size must be between $min and $max"),
+                jsonPath("$.errors[0].param").value(getParamName()),
+                jsonPath("$.errors[0].value").value(bigValue)
             )
     }
 
@@ -328,6 +339,50 @@ class ValidationTester(
         return this
     }
 }
+```
+
+And an example of its usage:
+
+```kotlin
+@NestedTest
+@DisplayName("Input Validation")
+inner class InputValidation {
+    private val validationTester = ValidationTester(
+        req = { params: Map<String, Any?> ->
+            mockMvc.multipartBuilder("/events/new")
+                .addPart("event", objectMapper.writeValueAsString(params))
+                .addFile(name = "image")
+                .perform()
+                .andDocumentErrorResponse(documentation, hasRequestPayload = true)
+        },
+        requiredFields = mapOf(
+            "title" to testEvent.title,
+            "description" to testEvent.description,
+            "dateInterval" to testEvent.dateInterval,
+            "image" to testEvent.image,
+            "slug" to testEvent.slug
+        )
+    )
+
+    @NestedTest
+    @DisplayName("title")
+    inner class TitleValidation {
+        @BeforeAll
+        fun setParam() {
+            validationTester.param = "title"
+        }
+
+        @Test
+        fun `should be required`() = validationTester.isRequired()
+
+        @Test
+        @DisplayName(
+            "size should be between ${ActivityConstants.Title.minSize}" +
+                " and ${ActivityConstants.Title.maxSize}()"
+        )
+        fun size() =
+            validationTester.hasSizeBetween(ActivityConstants.Title.minSize, ActivityConstants.Title.maxSize)
+    }
 ```
 
 ## Implementation - Controller Tests
