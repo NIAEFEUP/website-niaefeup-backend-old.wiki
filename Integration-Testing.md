@@ -446,4 +446,70 @@ internal class EventControllerTest @Autowired constructor(
 
 ## Cleaning the Database
 
-Sources: [Youtube playlist that introduces integration testing](https://www.youtube.com/watch?v=TJcshrJOnsE&list=PL6gx4Cwl9DGDPsneZWaOFg0H2wsundyGr), [Spring Docs](https://docs.spring.io/spring-boot/docs/1.5.2.RELEASE/reference/html/boot-features-testing.html) and [Baeldung](https://www.baeldung.com/spring-boot-testing).
+A significant issue with Spring's default implementation of integration tests (ITs) is that it reuses the database across all tests within a class. Consequently, modifications made in one test can impact the execution of subsequent tests. This behavior is undesirable and can lead to numerous mistakes when creating new tests or modifying existing ones.
+
+To address this issue, we've developed a `TestExecutionListener` that resets the database before each test method is executed. It's worth noting that we previously attempted a method using `@DirtiesContext` ([#46](https://github.com/NIAEFEUP/website-niaefeup-backend/pull/46) and [#95](https://github.com/NIAEFEUP/website-niaefeup-backend/pull/95)), but it significantly impacted test execution performance because it required creating a new Spring context every time the database was cleaned, which was overkill.
+
+The logic of the listener goes as follows:
+
+#### Implement the `TestExecutionListener` interface
+
+First of all, we need to implement the interface and override the `beforeTestMethod` to execute arbitrary code before each test case executes. Then, we add this listener to our `@ControllerTest` annotation:
+
+```kotlin
+// DbCleanupListener.kt
+class DbCleanupListener : TestExecutionListener, Logging {
+    ...
+
+    override fun beforeTestMethod(testContext: TestContext) {
+        super.beforeTestMethod(testContext)
+        ...
+    }
+
+    ...
+}
+
+// ControllerTest.kt
+...
+@TestExecutionListeners(
+    listeners = [DbCleanupListener::class],
+    mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS
+)
+internal annotation class ControllerTest
+```
+
+#### Clean the Data Source
+
+In order to successfully reset the database, we need to get the data source used to do the following:
+- Create a statement object, allowing us to write and execute SQL statements.
+- Disable constraints by deactivating referential integrity.
+- Truncate all tables and restart their identity, so as to not mess up ID numbers.
+- Reset the sequences to ensure the ID generation starts at 1.
+- Re-enable constraints.
+
+The implementation has a few more details and can be found at `src/test/utils/listeners/DbCleanupListener.kt`. The source for this method was [this article](https://better-coding.com/springboot-resetting-h2-database-before-each-integration-test/).
+
+#### Clean the Entity Manager
+
+Spring uses an entity manager with a sequence generator. Other than the database mechanism, this generator uses an optimizer that will not reset ID generation unless we set it to null (which forces a re-initialization later on).
+
+The code won't be included here since it's a bit hard to gasp and not so important for the case but you can always analyze it at `src/test/utils/listeners/DbCleanupListener.kt` and look at [this thread](https://stackoverflow.com/questions/43586360/how-to-reset-hibernate-sequence-generators) for extra clarifications.
+
+Excluding any extra methods, the final function looks like this:
+
+```kotlin
+override fun beforeTestMethod(testContext: TestContext) {
+    super.beforeTestMethod(testContext)
+    logger.info("Cleaning up database...")
+
+    val dataSource = testContext.applicationContext.getBean(DataSource::class.java)
+    cleanDataSource(dataSource)
+
+    val entityManager = testContext.applicationContext.getBean(EntityManager::class.java)
+    cleanEntityManager(entityManager)
+
+    logger.info("Done cleaning up database...")
+}
+```
+
+Sources: [Youtube playlist that introduces integration testing](https://www.youtube.com/watch?v=TJcshrJOnsE&list=PL6gx4Cwl9DGDPsneZWaOFg0H2wsundyGr), [Spring Docs](https://docs.spring.io/spring-boot/docs/1.5.2.RELEASE/reference/html/boot-features-testing.html), [Baeldung](https://www.baeldung.com/spring-boot-testing).
