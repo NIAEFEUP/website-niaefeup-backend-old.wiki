@@ -278,6 +278,64 @@ mockMvc.multipartBuilder("/events/new")
 
 ## Implementation - Controller Tests
 
+Following the previous sections, you should be able to understand the implementation of our controller tests. The structure of their hierarchy is as follows (from outer to inner classes):
+
+- A single class annotated with `@ControllerTest`, referring to a specific controller in the application. This class will hold dependencies used throughout all tests, such as `MockMvc`.
+- Inner classes annotated with `@NestedTest` and `@DisplayName`, referring to an endpoint inside the controller.
+- Optional inner classes annotated with `@NestedTest`, used for organizational purposes. Feel free to use and abuse this feature.
+- Test functions annotated with `@Test`.
+
+Note that all classes can hold special functions such as `@BeforeEach` or `@AfterAll`.
+
+There are many examples of this in the code but the implementation should look something like this:
+
+```kotlin
+@ControllerTest
+internal class EventControllerTest @Autowired constructor(
+    val mockMvc: MockMvc,
+    val objectMapper: ObjectMapper,
+    val repository: EventRepository,
+    val accountRepository: AccountRepository
+) {
+    ...
+
+    @NestedTest
+    @DisplayName("POST /events/new")
+    inner class CreateEvent {
+        ...
+
+        @BeforeEach
+        fun addAccount() {
+            accountRepository.save(testAccount)
+        }
+
+        ...
+
+        @NestedTest
+        @DisplayName("Input Validation")
+        inner class InputValidation {
+            ...
+
+            @NestedTest
+            @DisplayName("title")
+            inner class TitleValidation {
+                ...
+
+                @Test
+                fun `should be required`() = validationTester.isRequired()
+
+                ...
+            }
+
+            ...
+        }
+
+        ...
+    }
+    ...
+}
+```
+
 ## Testing Validations
 
 ## Cleaning the Database
