@@ -285,6 +285,50 @@ When it comes to validating user input, it's essential to test it in nearly ever
 An example implementation is provided below:
 
 ```kotlin
+class ValidationTester(
+    private val req: (Map<String, Any?>) -> ResultActions,
+    private val requiredFields: Map<String, Any?> = mapOf()
+) {
+    lateinit var param: String
+    var parameterName: String? = null
+
+    private fun getParamName(): String {
+        return parameterName ?: param
+    }
+
+    fun isRequired() {
+        val params = requiredFields.toMutableMap()
+        params.remove(param)
+        req(params)
+            .expectValidationError()
+            .andExpectAll(
+                jsonPath("$.errors[0].message").value("required"),
+                jsonPath("$.errors[0].param").value(getParamName())
+            )
+    }
+
+    fun isNotEmpty() {
+        val params = requiredFields.toMutableMap()
+        params[param] = ""
+        req(params)
+            .expectValidationError()
+            .andExpectAll(
+                jsonPath("$.errors[0].message").value("must not be empty"),
+                jsonPath("$.errors[0].param").value(getParamName()),
+                jsonPath("$.errors[0].value").value("")
+            )
+    }
+
+    private fun ResultActions.expectValidationError(): ResultActions {
+        andExpectAll(
+            status().isBadRequest,
+            content().contentType(MediaType.APPLICATION_JSON),
+            jsonPath("$.errors.length()").value(1)
+        )
+        return this
+    }
+}
+```
 
 ## Implementation - Controller Tests
 
