@@ -276,6 +276,16 @@ mockMvc.multipartBuilder("/events/new")
     )
 ```
 
+### Validation Tester
+
+When it comes to validating user input, it's essential to test it in nearly every controller. To address this requirement, we've developed a class that simplifies the process and offers a set of functions for testing commonly used validations.
+
+`ValidationTester` operates by taking the request for an endpoint in its constructor along with any necessary fields, which would otherwise lead to unexpected *missing field* errors. You can then configure the `param` field to be set differently in each request, and optionally specify the expected `parameterName` in the response (which defaults to `param`). The last step is to call one of the validation functions, such as `isRequired`.
+
+An example implementation is provided below:
+
+```kotlin
+
 ## Implementation - Controller Tests
 
 Following the previous sections, you should be able to understand the implementation of our controller tests. The structure of their hierarchy is as follows (from outer to inner classes):
@@ -335,8 +345,6 @@ internal class EventControllerTest @Autowired constructor(
     ...
 }
 ```
-
-## Testing Validations
 
 ## Cleaning the Database
 
