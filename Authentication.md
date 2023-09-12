@@ -112,3 +112,63 @@ private fun generateAuthorities(account: Account): List<GrantedAuthority> {
 ```
 
 ## Configuration
+
+Having learned how JWT tokens work and how to implement them, the remaining aspect is understanding how they are configured at first. To properly understand this, please refer to the [[Configuration]] wiki page.
+
+To begin, a set of configuration properties is utilized to set the public/private keys used and the expiration time of the tokens:
+
+```kotlin
+@ConfigurationProperties(prefix = "auth")
+data class AuthConfigProperties(
+    val publicKey: RSAPublicKey,
+    val privateKey: RSAPrivateKey,
+    val jwtAccessExpirationMinutes: Long,
+    val jwtRefreshExpirationDays: Long
+)
+```
+
+- `publicKey` and `privateKey` are the keys used for decoding and encoding the JWTs, respectively.
+- `jwtAccessExpirationMinutes` and `jwtRefreshExpirationDays` are the expiration times of the access tokens and refresh tokens, respectively.
+
+Other than that, a configuration class was created to configure all the beans used for authentication. We'll only cover some of them but you can always refer to `src/config/security/AtuhConfig.kt`.
+
+It's worth noting the two annotations on the class enable, respectively, Spring Security's features and method-level authorization (refer to [Spring Docs](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html#method-security-architecture)). Another weird thing at the class definition is the `handlerExceptionResolver`. As explained in [this article](https://www.baeldung.com/spring-security-exceptionhandler), this prevents Spring Security's exception from appearing as uncatchable run-time exceptions.
+
+```kotlin
+@Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
+class AuthConfig(
+    val authConfigProperties: AuthConfigProperties,
+    @Qualifier("handlerExceptionResolver") val exceptionResolver: HandlerExceptionResolver
+) 
+```
+
+- #### `securityFilterChain(http)`
+
+This method is used to configure the [filter chain](https://docs.spring.io/spring-security/reference/servlet/architecture.html#servlet-securityfilterchain) utilized by Spring Security to decide which filters should be invoked whenever requests are received.
+
+Other than configuring other features, such as [CSRF](https://www.synopsys.com/glossary/what-is-csrf.html#:~:text=Definition,has%20in%20an%20authenticated%20user.) and [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS), it configures stateless authentication and the JWTs.
+
+The current implementation is as follows:
+
+```kotlin
+@Bean
+fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+    return http.csrf { csrf -> csrf.disable() }.cors().and()
+        .oauth2ResourceServer().jwt()
+        .jwtAuthenticationConverter(rolesConverter())
+        .and().authenticationEntryPoint { request, response, exception ->
+            exceptionResolver.resolveException(request, response, null, exception)
+        }.and()
+        .sessionManagement { session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+        .httpBasic().disable().build()
+}
+```
+
+Let's break this into the most important components:
+- `oauth2ResourceServer().jwt()` and `jwtAuthenticationConverter(rolesConverter())` enable JWT authentication and uses our custom converter.
+- `authenticationEntryPoint` enables the exception resolver defined in the constructor.
+- `sessionManagement` sets the server as stateless, thus never creating an [HTTP session](https://jakarta.ee/specifications/platform/9/apidocs/jakarta/servlet/http/httpsession).
+- `httpBasic().disable()` disables Spring's [Basic Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html).
+
