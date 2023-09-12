@@ -20,15 +20,15 @@ To find the endpoints that implement these features, please consult our [API Spe
 
 ## Auth Service
 
-Our implementation of authentication uses [Spring Security](https://docs.spring.io/spring-security/reference/index.html), a customizable authentication and access-control framework that saves us a lot of work and potential security problems when implementing JWT authentication.
+Our authentication implementation relies on [Spring Security](https://docs.spring.io/spring-security/reference/index.html), a highly customizable authentication and access-control framework that provides significant help in implementing JWT authentication, saving both effort and potential security concerns.
 
-The most important methods related to authentication reside in the `AuthService`. We'll explain some of them in detail and show how they use Spring Security to achieve their goals:
+The key authentication-related methods reside in the `AuthService`. Below, we will provide a detailed explanation of some of these methods and demonstrate how they leverage Spring Security to accomplish their objectives:
 
 - #### `authenticate(email, password)`
 
-As the name implies, this method is used when authenticating a user with their email and password. In reality, what it does is check the credentials and, if everything is alright, register the authentication in Spring's context and return the respective account. The `getAuthorities()` method is explained below.
+This method, as its name suggests, is employed during the user authentication process using their email and password. In practice, its purpose is to verify the provided credentials, and if they are valid, it records the authentication in Spring's context and returns the corresponding user account. The `getAuthorities()` method will be explained below.
 
-This is the current implementation:
+The current implementation is as follows:
 
 ```kotlin
 fun authenticate(email: String, password: String): Account {
@@ -44,9 +44,9 @@ fun authenticate(email: String, password: String): Account {
 
 - #### `generateToken(account, expiration, isRefresh)`
 
-This method generates a JWT according to the given account and expiration time. If it's a refresh token, information about the account's roles is not included.
+This method generates a JWT based on the provided account and expiration time. If it's a refresh token, it excludes information about the account's roles.
 
-This is the current implementation:
+The current implementation is as follows:
 
 ```kotlin
 private fun generateToken(account: Account, expiration: Duration, isRefresh: Boolean = false): String {
@@ -68,13 +68,13 @@ private fun generateToken(account: Account, expiration: Duration, isRefresh: Boo
 }
 ```
 
-The roles were previously saved in Spring's context using `GrantedAuthority`s granted by Spring Security. They are serialized and then included in the `scope` claim.
+The roles were previously stored in Spring's context through `GrantedAuthority`s granted by Spring Security. These roles are serialized and subsequently included in the `scope` claim.
 
 - #### `refreshAccessToken(refreshToken)`
 
-This method takes a refresh token and, after validating it, generates a new access token according to the account provided in the refresh token.
+This method accepts a refresh token, validates it, and then generates a new access token based on the account information provided within the refresh token.
 
-This is the current implementation:
+The current implementation is as follows:
 
 ```kotlin
 fun refreshAccessToken(refreshToken: String): String {
@@ -94,6 +94,21 @@ fun refreshAccessToken(refreshToken: String): String {
 
 - #### `getAuthorities(account)`
 
-This method is used to convert the list of the account's roles into a format that is well understood by Spring Security.
+This method serves to transform the list of roles associated with the provided account into a format that Spring Security can interpret. It accomplishes this by serializing all the roles into a space-separated format and converting them into [SimpleGrantedAuthority](https://docs.spring.io/spring-security/site/docs/4.0.x/apidocs/org/springframework/security/core/authority/SimpleGrantedAuthority.html) instances.
+
+The current implementation is as follows:
+
+```kotlin
+private fun generateAuthorities(account: Account): List<GrantedAuthority> {
+    return account.roles.map {
+        it.toString().split(" ")
+    }
+    .flatten()
+    .distinct()
+    .map {
+        SimpleGrantedAuthority(it)
+    }
+}
+```
 
 ## Configuration
