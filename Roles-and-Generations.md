@@ -146,6 +146,90 @@ class Generation(
 
 ## Handling Roles
 
+The `RoleController` offers a multitude of operations for managing roles, with the underlying functionality being implemented in the `RoleService`. In addition to the standard CRUD (Create, Read, Update, Delete) operations for roles, there exist endpoints for granting and revoking permissions, allocating and withdrawing activity permissions, and adding or removing a user from a specified role. Presented below is an excerpt from the service, but you are encouraged to explore all the operations within the code.
+
+```kotlin
+fun grantPermissionToRole(roleId: Long, permissions: Permissions) {
+    val role = getRoleById(roleId)
+    role.permissions.addAll(permissions)
+    roleRepository.save(role)
+}
+
+fun updateRole(roleId: Long, dto: UpdateRoleDto): Role {
+    val role = getRoleById(roleId)
+
+    dto.update(role)
+    // Re-triggers the @NoDuplicateRoles validator
+    if (validator.validateProperty(role.generation, "roles").isNotEmpty()) {
+        throw IllegalArgumentException(ErrorMessages.roleAlreadyExists(role.name, role.generation.schoolYear))
+    }
+
+    return roleRepository.save(role)
+}
+```
+
 ## Handling Generations
 
+Much like the roles, the `GenerationController` offers a wide range of operations for managing generations, with the underlying logic implemented in the `GenerationService`. These operations can be somewhat intricate because they allow for the cascading creation and removal of roles within the generation.
+
+To gain a better understanding of the intended implementation, a series of flowcharts were created prior to feature implementation. You can review them [here](https://lucid.app/lucidchart/4827cb5d-d7ff-43d3-a251-ff5aaf4f3ab6/edit?viewport_loc=-206%2C-468%2C2687%2C1825%2C0_0&invitationId=inv_7658554f-a514-4e6c-b605-f4eb2a09da7d) or view the image below. Please note that these were initial sketches, and not all operations may align precisely with the current implementation:
+
+![generations](https://github.com/NIAEFEUP/website-niaefeup-backend/assets/55768934/735abcea-0f2a-4384-b3c7-1e1b2a61d31b)
+
+Generations are a great example of how repositories can be used to save some work when fetching data from the database:
+
+```kotlin
+@Repository
+interface GenerationRepository : CrudRepository<Generation, Long> {
+    fun findBySchoolYear(schoolYear: String): Generation?
+
+    fun findFirstByOrderBySchoolYearDesc(): Generation?
+
+    @Query("SELECT schoolYear FROM Generation ORDER BY schoolYear DESC")
+    fun findAllSchoolYearOrdered(): List<String>
+}
+```
+
+Another noteworthy aspect is the customized format used when returning generations to our API. In such instances, we transform them into a list of sections, which are essentially roles with the `isSection` flag set to true. These sections include user information, along with any additional roles they may possess.
+
+To achieve this, we introduced the alias `GetGenerationDto`. You can locate the `buildGetGenerationDto` method in `src/dto/generations/GetGenerationDto.kt`, responsible for converting the generation model into this specific format.
+
+```kotlin
+typealias GetGenerationDto = List<GenerationSectionDto>
+
+data class GenerationUserDto(
+    @JsonUnwrapped
+    val account: Account,
+    val roles: List<String>
+)
+
+data class GenerationSectionDto(
+    val section: String,
+    val accounts: List<GenerationUserDto>
+)
+```
+
+Additional methods are more straightforward and are available in the `GenerationService`. Below, you can find a few examples:
+
+```kotlin
+fun createNewGeneration(dto: GenerationDto): Generation {
+    dto.schoolYear = inferSchoolYearIfNotSpecified(dto)
+    val generation = dto.create()
+    assignRolesAndActivities(generation, dto)
+    return repository.save(generation)
+}
+
+fun getGenerationByIdOrInferLatest(id: Long?): Generation {
+    return if (id != null) {
+        repository.findById(id).orElseThrow {
+            NoSuchElementException(ErrorMessages.generationNotFound(id))
+        }
+    } else {
+        repository.findFirstByOrderBySchoolYearDesc()
+            ?: throw IllegalArgumentException(ErrorMessages.noGenerations)
+    }
+}
+```
+
 ## Access Control
+
