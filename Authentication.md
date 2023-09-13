@@ -127,12 +127,12 @@ data class AuthConfigProperties(
 )
 ```
 
-- `publicKey` and `privateKey` are the keys used for decoding and encoding the JWTs, respectively.
-- `jwtAccessExpirationMinutes` and `jwtRefreshExpirationDays` are the expiration times of the access tokens and refresh tokens, respectively.
+- `publicKey` and `privateKey` serve as the keys used for decoding and encoding the JWTs, respectively.
+- `jwtAccessExpirationMinutes` and `jwtRefreshExpirationDays` determine the expiration times for access tokens and refresh tokens, respectively.
 
-Other than that, a configuration class was created to configure all the beans used for authentication. We'll only cover some of them but you can always refer to `src/config/security/AtuhConfig.kt`.
+Additionally, a configuration class has been created to configure all the beans essential for authentication. While we will cover some of them here, you can always refer to `src/config/security/AuthConfig.kt` for more details.
 
-It's worth noting the two annotations on the class enable, respectively, Spring Security's features and method-level authorization (refer to [Spring Docs](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html#method-security-architecture)). Another weird thing at the class definition is the `handlerExceptionResolver`. As explained in [this article](https://www.baeldung.com/spring-security-exceptionhandler), this prevents Spring Security's exception from appearing as uncatchable run-time exceptions.
+It's noteworthy that there are two annotations applied to the class, enabling Spring Security features and method-level authorization (for more information, see [Spring Docs](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html#method-security-architecture)). Another notable aspect in the class definition is the `handlerExceptionResolver`. As explained in [this article](https://www.baeldung.com/spring-security-exceptionhandler), this configuration prevents Spring Security's exceptions from manifesting as uncatchable runtime exceptions.
 
 ```kotlin
 @Configuration
@@ -146,9 +146,9 @@ class AuthConfig(
 
 - #### `securityFilterChain(http)`
 
-This method is used to configure the [filter chain](https://docs.spring.io/spring-security/reference/servlet/architecture.html#servlet-securityfilterchain) utilized by Spring Security to decide which filters should be invoked whenever requests are received.
+This method plays a key role in configuring the [filter chain](https://docs.spring.io/spring-security/reference/servlet/architecture.html#servlet-securityfilterchain) employed by Spring Security to determine which filters should be executed upon receiving requests.
 
-Other than configuring other features, such as [CSRF](https://www.synopsys.com/glossary/what-is-csrf.html#:~:text=Definition,has%20in%20an%20authenticated%20user.) and [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS), it configures stateless authentication and the JWTs.
+Apart from configuring other features like [CSRF](https://www.synopsys.com/glossary/what-is-csrf.html#:~:text=Definition,has%20in%20an%20authenticated%20user) and [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS), it is responsible for setting up stateless authentication and handling JWTs.
 
 The current implementation is as follows:
 
@@ -166,9 +166,9 @@ fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
 }
 ```
 
-Let's break this into the most important components:
+Let's break down the most crucial components:
 
-`oauth2ResourceServer().jwt()` and `jwtAuthenticationConverter(rolesConverter())` enable JWT authentication and use our custom converter.
+`oauth2ResourceServer().jwt()` and `jwtAuthenticationConverter(rolesConverter())` enable JWT authentication using our custom converter.
 
 `authenticationEntryPoint` enables the exception resolver defined in the constructor.
 
@@ -178,7 +178,7 @@ Let's break this into the most important components:
 
 - #### `rolesConverter()`
 
-This method configures a JWT converter to add the prefix to all authorities, which will hold information about the user's roles.
+This method configures a JWT converter to prepend a specified prefix to all authorities, which will contain information about the user's roles.
 
 The current implementation is as follows:
 
