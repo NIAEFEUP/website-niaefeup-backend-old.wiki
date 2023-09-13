@@ -12,11 +12,11 @@ Our authentication relies on [JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token
 
 There are two types of tokens in use:
 
-- **Access Token**: This token contains the user's roles and serves as a [bearer token](https://apidog.com/articles/what-is-bearer-token/) in the Authorization header (for our implementation, check the frontend). It has a short and adjustable expiration time, currently set to 60 minutes, ensuring that invalid roles are not valid for an extended period after revocation.
+- **Access Token**: This token contains the user's email and roles and serves as a [bearer token](https://apidog.com/articles/what-is-bearer-token/) in the Authorization header (for our implementation, check the frontend). It has a short and adjustable expiration time, currently set to 60 minutes, ensuring that invalid roles are not valid for an extended period after revocation. The roles are used for stateless authorizations and the email to identify the user if necessary.
 
-- **Refresh Token**: This token is utilized to generate a new access token with updated information. It has a long and customizable expiration time, currently set at 7 days.
+- **Refresh Token**: This token is utilized to generate a new access token with updated information. It has a long and customizable expiration time, currently set at 7 days. Whenever it expires, the user is forced to re-login with their credentials.
 
-To find the endpoints that implement these features, please consult our [API Specification](https://develop--niaefeup-backend-docs.netlify.app).
+To find the endpoints that implement these features, please consult our [API Specification](https://develop--niaefeup-backend-docs.netlify.app). It's important to note that these tokens should be held in secure storage, such as [HTTP-only cookies](https://www.cookiepro.com/knowledge/httponly-cookie/).
 
 ## Auth Service
 
