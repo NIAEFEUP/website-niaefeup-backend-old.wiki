@@ -22,6 +22,64 @@ The role system consists of the following components:
 
 ### Permissions
 
+Permissions are represented by a 64-bit number (`Long`) that contains information regarding available permissions, with one bit allocated for each permission. Consequently, we can accommodate a maximum of 64 permissions, which is generally more than enough. However, it's worth noting that if the need arises, we can seamlessly transition to a larger data type for representation.
+
+This is the approach adopted for storing permissions both in the database and their representation in the API. Nonetheless, to streamline operations, the application converts these into a set of discrete permissions, each represented by an integer. This transformation is facilitated through the implementation of an [Attribute Converter](https://www.baeldung.com/jpa-attribute-converters):
+
+```kotlin
+@Converter
+class PermissionsConverter : AttributeConverter<Permissions, Long> {
+    override fun convertToDatabaseColumn(attribute: Permissions) = attribute.toLong()
+    override fun convertToEntityAttribute(dbData: Long) = Permissions.fromLong(dbData)
+}
+```
+
+The current implementation of the extension functions is available within the `Permissions` class, which can be located as follows:
+
+```kotlin
+class Permissions(
+    permissions: Collection<Permission> = emptyList()
+) : MutableSet<Permission> by TreeSet(permissions) {
+
+    companion object {
+        fun fromLong(encoded: Long): Permissions {
+            val decodedPermissions = Permission.values()
+                .filter { perm ->
+                    // To decide if the permission is present in the `encoded` Long,
+                    // we need to see if the bits for those permissions are set (equal to 1)
+                    // `encoded ushr n and 1L` returns the value of the `n`-th bit of `encoded`
+                    val encodedBit = encoded ushr perm.bit and 1L
+                    return@filter encodedBit == 1L
+                }
+
+            return Permissions(decodedPermissions)
+        }
+    }
+
+    // To encode the permissions into a Long, we need to set the
+    // corresponding bit to 1, if the permission is present
+    // `1L shl n` returns a number whose binary representation has
+    // a single 1 in the `n`-th position
+    fun toLong() = fold(0L) { acc, perm ->
+        acc or (1L shl perm.bit)
+    }
+
+    ...
+}
+```
+
+In the provided example, the `by` keyword is utilized to delegate the implementation of `MutableSet` to the `TreeSet` class. This approach differs from direct inheritance from `TreeSet`, as it ensures that `permissions` remains a mutable set.
+
+Lastly, the `Permission` enum serves as a comprehensive catalog of all the permissions accessible on the website, with each permission corresponding to its specific bit position. Presented below is a compact initial list, which will be expanded upon release:
+
+```kotlin
+enum class Permission(val bit: Int) {
+    CREATE_ACCOUNT(0), VIEW_ACCOUNT(1), EDIT_ACCOUNT(2), DELETE_ACCOUNT(3),
+    CREATE_ACTIVITY(4), VIEW_ACTIVITY(5), EDIT_ACTIVITY(6), DELETE_ACTIVITY(7),
+    EDIT_SETTINGS(8), SUPERUSER(9)
+}
+```
+
 ### Roles
 
 ### Generations
