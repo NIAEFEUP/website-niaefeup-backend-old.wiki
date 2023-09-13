@@ -1,8 +1,6 @@
 Question
 : Answer
 
-Question
-: Answer
-
-Question
-: Answer
+  Paragraph
+  - list A
+  - list B
