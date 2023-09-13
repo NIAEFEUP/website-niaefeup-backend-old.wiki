@@ -233,3 +233,68 @@ fun getGenerationByIdOrInferLatest(id: Long?): Generation {
 
 ## Access Control
 
+The final phase of implementing the role system involves securing the endpoints with the necessary permissions. This development is currently in progress within [#147](https://github.com/NIAEFEUP/website-niaefeup-backend/pull/147). It closely aligns with Spring Security's functionalities, which are elaborated upon in [[Authentication]]. The process essentially consists of the following steps:
+
+- Adding `toString()` methods to the `Role` and `PerActivityRole` classes to enable Spring Security to store them in its context. (Refer to [getAuthorities](https://github.com/NIAEFEUP/website-niaefeup-backend/wiki/Authentication#getauthoritiesaccount)).
+
+```kotlin
+// Role.kt
+override fun toString(): String {
+    val permissionsPayload = permissions.joinToString(separator = " ") { it.name }
+    if (associatedActivities.isEmpty()) {
+        return permissionsPayload
+    }
+    return permissionsPayload + " " + associatedActivities.joinToString(separator = " ").trimEnd()
+}
+
+// PerActivityRole.kt
+override fun toString(): String {
+    val activityTitle = activity.title.filter { it.isLetterOrDigit() }.uppercase(Locale.getDefault())
+    val permissionNames = permissions.joinToString(separator = "-") { it.name }
+    return "$activityTitle:$permissionNames"
+}
+```
+
+- Implement methods within the `AuthService` to validate both regular and activity permissions.
+
+```kotlin
+fun hasPermission(permission: String): Boolean {
+    val authentication = SecurityContextHolder.getContext().authentication
+    return authentication.authorities.any {
+        it.toString() == permission
+    }
+}
+
+fun hasActivityPermission(activityId: Long, permission: String): Boolean {
+    val authentication = SecurityContextHolder.getContext().authentication
+
+    val activity = activityService.getActivityById(activityId)
+    val name = activity.title.filter { it.isLetterOrDigit() }.uppercase(Locale.getDefault())
+
+    return authentication.authorities.any {
+        val payload = it.toString().split(":")
+        payload.size == 2 && payload[0] == name && payload[1].split("-").any { p -> p == permission }
+    }
+}
+```
+
+- Apply annotations such as [@PreAuthorize](https://www.baeldung.com/spring-security-method-security#3-using-preauthorize-and-postauthorize-annotations) to the endpoints, invoking the appropriate authentication service methods, as shown below:
+
+```kotlin
+@PreAuthorize("@authService.hasPermission(#permission)") // #permissions refers to the path variable
+@GetMapping("/hasPermission/{permission}")
+fun protectedPermission(@PathVariable permission: String): Map<String, String> {
+    return mapOf("message" to "You have permission to access this endpoint!")
+}
+
+@PreAuthorize("@authService.hasActivityPermission(#activityId, #permission)")
+@GetMapping("/hasPermission/{activityId}/{permission}")
+fun protectedPerActivityPermission(
+    @PathVariable activityId: Long,
+    @PathVariable permission: String
+): Map<String, String> {
+    return mapOf("message" to "You have permission to access this endpoint!")
+}
+```
+
+Please ensure to verify the current implementation, as the one described at the time of writing may undergo changes.
