@@ -167,10 +167,14 @@ fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
 ```
 
 Let's break this into the most important components:
-- `oauth2ResourceServer().jwt()` and `jwtAuthenticationConverter(rolesConverter())` enable JWT authentication and use our custom converter.
-- `authenticationEntryPoint` enables the exception resolver defined in the constructor.
-- `sessionManagement` sets the server as stateless, thus never creating an [HTTP session](https://jakarta.ee/specifications/platform/9/apidocs/jakarta/servlet/http/httpsession).
-- `httpBasic().disable()` disables Spring's [Basic Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html).
+
+`oauth2ResourceServer().jwt()` and `jwtAuthenticationConverter(rolesConverter())` enable JWT authentication and use our custom converter.
+
+`authenticationEntryPoint` enables the exception resolver defined in the constructor.
+
+`sessionManagement` sets the server as stateless, thus never creating an [HTTP session](https://jakarta.ee/specifications/platform/9/apidocs/jakarta/servlet/http/httpsession).
+
+`httpBasic().disable()` disables Spring's [Basic Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/basic.html).
 
 - #### `rolesConverter()`
 
