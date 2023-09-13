@@ -82,7 +82,67 @@ enum class Permission(val bit: Int) {
 
 ### Roles
 
+Roles symbolize positions held within NIAEFEUP, such as President or Recruit. Each role is linked to a particular generation and a set of permissions. In the following example, we will examine the existing model implementation and clarify the less evident fields:
+
+```kotlin
+@Entity
+class Role(
+    @JsonProperty(required = true)
+    var name: String,
+
+    @JsonProperty(required = true)
+    @field:Convert(converter = PermissionsConverter::class)
+    var permissions: Permissions,
+
+    @JsonProperty(required = true)
+    var isSection: Boolean,
+
+    @ManyToMany(mappedBy = "roles")
+    @JsonIgnore
+    @OnDelete(action = OnDeleteAction.CASCADE) // Remove relationship, since this is the non-owner side
+    val accounts: MutableList<@Valid Account> = mutableListOf(),
+
+    @Id @GeneratedValue
+    val id: Long? = null
+) {
+    @OneToMany(cascade = [CascadeType.ALL], fetch = FetchType.EAGER, mappedBy = "role")
+    @JsonManagedReference
+    val associatedActivities: MutableList<@Valid PerActivityRole> = mutableListOf()
+
+    @JoinColumn
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonBackReference
+    lateinit var generation: Generation
+}
+```
+
+- The `permissions` field is subject to conversion through the `PermissionsConverter`, as detailed previously.
+- The `isSection` field serves to indicate whether the role should be presented as a section on the members' page.
+- If any of the annotations are confusing, you can refer to the [[Models]] wiki page for clarification.
+
 ### Generations
+
+Generations are simple objects identified by a school year and hold all of the roles utilized during that academic year. One should always take into consideration the current generation when handling access control or modifying roles and permissions.
+
+This is the current implementation of the model:
+
+```kotlin
+@Entity
+class Generation(
+    @JsonProperty(required = true)
+    @Column(unique = true)
+    @field:SchoolYear
+    var schoolYear: String,
+
+    @Id @GeneratedValue
+    val id: Long? = null
+) {
+    @OneToMany(cascade = [CascadeType.ALL], fetch = FetchType.EAGER, mappedBy = "generation")
+    @JsonManagedReference
+    @field:NoDuplicateRoles
+    val roles: MutableList<@Valid Role> = mutableListOf()
+}
+```
 
 ## Handling Roles
 
