@@ -1,7 +1,7 @@
 - <a href="#how-do-i-become-more-productive-with-intellij">How do I become more productive with Intellij?</a>
 - <a href="#what-was-wrong-with-the-old-website">What was wrong with the old website?</a>
 - <a href="#why-isnt-my-linter-formatting-the-code">Why isn't my linter formatting the code?</a>
-- <a href="#why-isnt-my-linter-formatting-the-code">Why isn't IntelliJ restarting the application after changes?</a>
+- <a href="#why-isnt-intellij-restarting-the-application-after-changes">Why isn't IntelliJ restarting the application after changes?</a>
 
 ## How do I become more productive with Intellij?
 
