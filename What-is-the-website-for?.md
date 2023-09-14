@@ -31,6 +31,6 @@ The previous iteration of our website relied on a Content Management System (CMS
 
 In addition to meeting the functional requirements, one of the primary objectives of this project is to provide an opportunity for members to learn and explore web technologies that they may not have previously encountered. It serves as a valuable learning experience, allowing them to gain practical knowledge and firsthand exposure to the entire process of developing a project from its inception to its release.
 
-Furthermore, the project is designed to be maintained and expanded upon by future members, who will assume the responsibility of managing the website and implementing new features. This emphasizes the significance of the work done on this wiki, as it serves as a crucial resource for ensuring seamless knowledge transfer and continuity within the team.# 
+Furthermore, the project is designed to be maintained and expanded upon by future members, who will assume the responsibility of managing the website and implementing new features. This emphasizes the significance of the work done on this wiki, as it serves as a crucial resource for ensuring seamless knowledge transfer and continuity within the team.
 
 
