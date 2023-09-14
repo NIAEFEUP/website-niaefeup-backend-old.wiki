@@ -22,7 +22,8 @@ The project is being developed using the [Spring Boot](https://spring.io/project
 #### With IntelliJ
 
 Simply load the Gradle project and run the application.
-For automatic restart to fire up every time a source file changes, make sure that `Build project automatically` under `File | Settings | Build, Execution, Deployment | Compiler` is checked.
+
+For automatic restart to fire up every time a source file changes, make sure that `Build project automatically` under `File | Settings | Build, Execution, Deployment | Compiler` is checked. If needed, also check `Allow auto-make to start event if developed application is currently running` under `File | Settings | Advanced Settings`.
 
 #### With the command line
 
