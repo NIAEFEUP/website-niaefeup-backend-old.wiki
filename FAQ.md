@@ -1,4 +1,4 @@
-- <a href="#what-was-wrong-with-the-old-website">How do I become more productive with Intellij?</a>
+- <a href="#how-do-i-become-more-productive-with-intellij">How do I become more productive with Intellij?</a>
 - <a href="#what-was-wrong-with-the-old-website">What was wrong with the old website?</a>
 
 ## How do I become more productive with Intellij?
@@ -8,6 +8,8 @@ One of the most effective ways to increase coding speed in the project is to bec
 Additionally, keep in mind that you have the flexibility to remap keys by navigating to `File -> Settings -> Keymap`.
 
 ## What was wrong with the old website?
+
+The previous website has effectively fulfilled its purpose for many years. However, we have reached the conclusion that it has become outdated, and our members no longer wish to continue working with the existing technology stack. This decision is compounded by other issues we have encountered with dependencies and is aligned with the motivations discussed in [[What is the website for?]].
 
 ## Why isn't my linter formatting the code?
 
