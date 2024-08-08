@@ -26,7 +26,7 @@ The key authentication-related methods reside in the `AuthService`. Below, we wi
 
 - #### `authenticate(email, password)`
 
-This method, as its name suggests, is employed during the user authentication process using their email and password. In practice, its purpose is to verify the provided credentials, and if they are valid, it records the authentication in Spring's context and returns the corresponding user account. The `getAuthorities()` method will be explained below.
+This method, as its name suggests, is employed during the user authentication process using their email and password. In practice, its purpose is to verify the provided credentials, and if they are valid, it records the authentication in Spring's context and returns the corresponding user account. The `generateAuthorities()` method will be explained below.
 
 The current implementation is as follows:
 
@@ -36,7 +36,7 @@ fun authenticate(email: String, password: String): Account {
     if (!passwordEncoder.matches(password, account.password)) {
         throw InvalidBearerTokenException(ErrorMessages.invalidCredentials)
     }
-    val authentication = UsernamePasswordAuthenticationToken(email, password, getAuthorities())
+    val authentication = UsernamePasswordAuthenticationToken(email, password, generateAuthorities(account))
     SecurityContextHolder.getContext().authentication = authentication
     return account
 }
@@ -50,7 +50,7 @@ The current implementation is as follows:
 
 ```kotlin
 private fun generateToken(account: Account, expiration: Duration, isRefresh: Boolean = false): String {
-    val roles = if (isRefresh) emptyList() else getAuthorities(account)
+    val roles = if (isRefresh) emptyList() else generateAuthorities(account)
     val scope = roles
         .stream()
         .map(GrantedAuthority::getAuthority)
@@ -92,7 +92,7 @@ fun refreshAccessToken(refreshToken: String): String {
 }
 ```
 
-- #### `getAuthorities(account)`
+- #### `generateAuthorities(account)`
 
 This method serves to transform the list of roles associated with the provided account into a format that Spring Security can interpret. It accomplishes this by serializing all the roles into a space-separated format and converting them into [SimpleGrantedAuthority](https://docs.spring.io/spring-security/site/docs/4.0.x/apidocs/org/springframework/security/core/authority/SimpleGrantedAuthority.html) instances.
 
