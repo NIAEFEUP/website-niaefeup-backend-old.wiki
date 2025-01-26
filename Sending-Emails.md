@@ -264,3 +264,81 @@ This will make the builder look for a template in `templates/email/my-layout.htm
 This template will receive the rendered markdown as a string in the `content` variable, the email subject line in the `subject` variable, and the CSS styles as a list of strings (the css files contents) in the `styles` variable.
 
 Note: make sure any HTML features you use are supported by the email clients.
+
+
+## Testing
+
+For testing, there are some steps that need to performed, namely:
+- Setup Email Config in application properties
+- Implement a custom EmailBuilder
+- Create new route to actually send the email
+
+#### Setting Email Config
+
+In the application.properties files, these fields to be set accordingly:
+```
+# Email config
+spring.mail.host=<host>  # can use smtp.gmail.com for testing)
+spring.mail.port=<port>  # can use 587 for testing)
+spring.mail.username=<email> # username for gmail
+spring.mail.password=<password> # password
+spring.mail.properties[mail.smtp.auth]=true
+spring.mail.properties[mail.smtp.starttls.enable]=true
+spring.mail.properties[mail.smtp.connectiontimeout]=5000
+spring.mail.properties[mail.smtp.timeout]=3000
+spring.mail.properties[mail.smtp.writetimeout]=5000
+
+```
+
+#### Implement Custom Builder
+
+You can do this by implementing the TemplateEmailBuilder:
+```kotlin
+data class ExampleContext(
+    val title: String,
+    val todos: List<String>
+)
+
+class ExampleEmailBuilder : TemplateEmailBuilder<ExampleContext>("example")
+```
+
+Then, create a template to be used in the email:
+
+```markdown
+<!-- .../resources/templates/email/example.mustache -->
+---
+subject: Example: {{title}}
+attachments:
+    - {{title}}.txt :: classpath:application.properties
+inline:
+    - image :: classpath:image.png
+---
+
+# {{title}}
+
+{{#todos}}
+- {{.}}
+{{/todos}}
+
+![Image](cid:image)
+```
+
+#### Create route
+
+And finally, you can create a custom endpoint in the backend for testing. When you go to /emails, the service will send an email to "example@example.com":
+
+```kotlin
+@RestController
+@RequestMapping("/email")
+class EmailController(private val service: EmailService) {
+    @GetMapping
+    fun sendEmail() {
+        service.send(
+            ExampleEmailBuilder()
+                .data(ExampleContext("Grocery list", listOf("Potatoes", "Tomatoes", "Cheese")))
+                .to("email@email.com")
+        )
+    }
+}
+
+```
