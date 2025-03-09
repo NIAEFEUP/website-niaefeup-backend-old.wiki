@@ -2,6 +2,7 @@
 - <a href="#what-was-wrong-with-the-old-website">What was wrong with the old website?</a>
 - <a href="#why-isnt-my-linter-formatting-the-code">Why isn't my linter formatting the code?</a>
 - <a href="#why-isnt-intellij-restarting-the-application-after-changes">Why isn't IntelliJ restarting the application after changes?</a>
+- <a href="#how-do-i-fix-application-context-load-failure-in-the-tests">How do I fix application context load failure in the tests?</a>
 
 ## How do I become more productive with Intellij?
 
@@ -26,3 +27,7 @@ Encountering this issue during project setup is fairly common. To address it:
 2. If the problem persists, consider exploring some solutions outlined in [this thread](https://stackoverflow.com/questions/12744303/intellij-idea-java-classes-not-auto-compiling-on-save).
 
 3. If none of the suggested solutions resolve the issue, you can always manually restart the application by pressing `Shift + F10`.
+
+## How do I fix application context load failure in the tests?
+
+If you are positive this is not due to changes in your code, delete the `website-be-h2-db.mv.db` file in your `/home` folder, and re-run the tests.
