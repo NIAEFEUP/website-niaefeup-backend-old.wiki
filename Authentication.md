@@ -8,13 +8,15 @@ In this section, we'll delve into how authentication works on our website and ho
 
 ## Auth with JWT
 
-Our authentication relies on [JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token) as its core mechanism. JWTs are concise encoded strings used for user identification without maintaining any server-side state (completely stateless). These JWTs are signed using public/private keys (although symmetric encryption is also possible) and can optionally be encrypted to prevent user data leakage (refer to [#189](https://github.com/NIAEFEUP/website-niaefeup-backend/issues/189)).
+Our authentication relies on [JWTs](https://en.wikipedia.org/wiki/JSON_Web_Token) as its core mechanism. JWTs are concise encoded strings used for user identification without maintaining any server-side state (completely stateless). These JWTs are signed using public/private keys (although symmetric encryption is also possible) and can optionally be encrypted to prevent user data leakage. In our case, encryption is applied only when the token contains sensitive information, which is currently only the case for password recovery tokens.
 
-There are two types of tokens in use:
+There are three types of tokens in use:
 
 - **Access Token**: This token contains the user's email and roles and serves as a [bearer token](https://apidog.com/articles/what-is-bearer-token/) in the Authorization header (for our implementation, check the frontend). It has a short and adjustable expiration time, currently set to 60 minutes, ensuring that invalid roles are not valid for an extended period after revocation. The roles are used for stateless authorizations and the email to identify the user if necessary.
 
 - **Refresh Token**: This token is utilized to generate a new access token with updated information. It has a long and customizable expiration time, currently set at 7 days. Whenever it expires, the user is forced to re-login with their credentials.
+
+- **Password Recovery Token**: This token is used to validate and identify a user requesting a password change. Unlike other tokens, it includes a claim with the account's current hashed password. When confirming a password change, this value is again compared to the account's current hashed password, ensuring the token becomes invalid if the password has already been changed. The token is encrypted, with the signed JWT ([JWS](https://en.wikipedia.org/wiki/JSON_Web_Signature)) encapsulated in an encrypted JWT ([JWE](https://en.wikipedia.org/wiki/JSON_Web_Encryption)). It currently expires 15 minutes after being issued.
 
 To find the endpoints that implement these features, please consult our [API Specification](https://develop--niaefeup-backend-docs.netlify.app). It's important to note that these tokens should be held in secure storage, such as [HTTP-only cookies](https://www.cookiepro.com/knowledge/httponly-cookie/).
 
