@@ -18,6 +18,18 @@ The project is being developed using the [Spring Boot](https://spring.io/project
 - [Gradle 7.5+](https://gradle.org/)
 - [Docker](https://www.docker.com/) (required for the local PostgreSQL database and mail server)
 
+### Environment Configuration
+
+Copy the example env file and fill in the required values:
+
+```bash
+cp .env.example .env.local
+```
+
+`.env.local` is loaded automatically by Spring Boot at startup (via `spring.config.import` in `application.properties`). It holds secrets that are not profile-specific — JWT keys, mail credentials, upload config, etc. The database credentials for `dev` are already set in `application-dev.properties` and do not need to be added here.
+
+> **Note:** Never commit `.env.local` — it is already listed in `.gitignore`.
+
 ### Database Setup
 
 The project uses **PostgreSQL** for both development and production. A `docker-compose.yml` is provided to spin up a local PostgreSQL instance (and a [Mailpit](https://github.com/axllent/mailpit) mail-catcher for email testing).
