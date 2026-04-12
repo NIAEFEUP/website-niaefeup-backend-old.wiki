@@ -28,7 +28,6 @@ cp .env.example .env.local
 
 `.env.local` is loaded automatically by Spring Boot at startup (via `spring.config.import` in `application.properties`). It holds secrets that are not profile-specific — JWT keys, mail credentials, upload config, etc. The database credentials for `dev` are already set in `application-dev.properties` and do not need to be added here.
 
-> **Note:** Never commit `.env.local` — it is already listed in `.gitignore`.
 
 ### Database Setup
 
