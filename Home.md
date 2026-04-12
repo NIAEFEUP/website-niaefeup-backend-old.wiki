@@ -16,18 +16,52 @@ The project is being developed using the [Spring Boot](https://spring.io/project
 
 - [Java JDK 17+](https://www.java.com/)
 - [Gradle 7.5+](https://gradle.org/)
+- [Docker](https://www.docker.com/) (required for the local PostgreSQL database and mail server)
+
+### Database Setup
+
+The project uses **PostgreSQL** for both development and production. A `docker-compose.yml` is provided to spin up a local PostgreSQL instance (and a [Mailpit](https://github.com/axllent/mailpit) mail-catcher for email testing).
+
+Start the services with:
+
+```bash
+docker compose up -d
+```
+
+This starts:
+- A PostgreSQL 16 container on port `5432` (database: `niaefeup`, user: `niaefeup_user`, password: `dev_password`)
+- A Mailpit SMTP server on port `1025` with a web UI at `http://localhost:8025`
+
+To stop them:
+
+```bash
+docker compose down
+```
+
+> **Note:** Database data is persisted in a Docker volume (`db_data`). To wipe it, run `docker compose down -v`.
+
+### Spring Profiles
+
+The project uses Spring profiles to separate environment configurations:
+
+| Profile | File | When to use |
+|---------|------|-------------|
+| `dev` (default) | `application-dev.properties` | Local development — connects to the Docker PostgreSQL instance |
+| `prod` | `application-prod.properties` | Production — all database credentials are injected via environment variables |
+
+The active profile defaults to `dev` (set in `application.properties`). You do not need to change this for local development.
 
 ### Running
 
 #### With IntelliJ
 
-Simply load the Gradle project and run the application.
+Simply load the Gradle project and run the application. Make sure Docker is running and `docker compose up -d` has been executed first.
 
 For automatic restart to fire up every time a source file changes, make sure that `Build project automatically` under `File | Settings | Build, Execution, Deployment | Compiler` is checked. If needed, also check `Allow auto-make to start event if developed application is currently running` under `File | Settings | Advanced Settings`.
 
 #### With the command line
 
-Run the following command in your shell:
+Make sure Docker is running and the services are up, then:
 
 ```bash
 ./gradlew bootRun
@@ -70,6 +104,10 @@ Or even an auto-format hook, if that is your thing:
 ```
 
 ### Testing
+
+Tests run against a real PostgreSQL instance managed by [Testcontainers](https://testcontainers.com/). Testcontainers automatically starts a disposable PostgreSQL container for the duration of the test suite — no manual setup required.
+
+> **Note:** Docker must be running and accessible to run the integration tests. If Docker is unavailable or the Docker API version is incompatible with the Java Docker client (minimum API version 1.40), integration tests that require a container will be **skipped** rather than failing the entire suite.
 
 #### With IntelliJ
 
